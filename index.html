@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Expert Assistant vocal et texte pour automates de biochimie Mindray BS 200 et BS 240 avec Gemini 2.5">
+  <meta name="theme-color" content="#0055A4">
+  <title>EXPERT MINDRAY BS 200 / BS 240 — Assistant Complet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep: #060e1a;
+      --bg-primary: #0a1628;
+      --bg-secondary: #0f2847;
+      --bg-card: #112240;
+      --bg-surface: #1a3358;
+      --bg-hover: #1e3a5f;
+      --accent-blue: #0077CC;
+      --accent-cyan: #00C9FF;
+      --accent-red: #E63946;
+      --accent-red-light: #FF6B6B;
+      --accent-green: #00E68A;
+      --accent-orange: #F39C12;
+      --accent-yellow: #FFD93D;
+      --accent-purple: #A855F7;
+      --text-primary: #f0f4f8;
+      --text-secondary: #7FB3D8;
+      --text-muted: #4a6a8a;
+      --text-dim: #2d4a6a;
+      --border-blue: rgba(0, 119, 204, 0.25);
+      --border-red: rgba(230, 57, 70, 0.25);
+      --border-green: rgba(0, 230, 138, 0.25);
+      --border-orange: rgba(243, 156, 18, 0.25);
+      --glow-blue: rgba(0, 119, 204, 0.12);
+      --glow-red: rgba(230, 57, 70, 0.12);
+      --glow-green: rgba(0, 230, 138, 0.12);
+      --radius: 0.85rem;
+      --radius-sm: 0.5rem;
+      --radius-lg: 1.2rem;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.4);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse at 10% 15%, rgba(0, 119, 204, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 50%, rgba(230, 57, 70, 0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 201, 255, 0.03) 0%, transparent 40%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .app { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ========== HEADER ========== */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(0, 119, 204, 0.08);
+      background: rgba(10, 22, 40, 0.7);
+      backdrop-filter: blur(20px);
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .logo-grp { display: flex; align-items: center; gap: 0.9rem; }
+
+    .logo-ico {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #0055A4, #0077CC, #00C9FF);
+      border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1rem; color: white;
+      box-shadow: 0 4px 18px rgba(0, 85, 164, 0.4);
+      position: relative; overflow: hidden; flex-shrink: 0;
+    }
+    .logo-ico::after {
+      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
+      animation: shine 3.5s infinite;
+    }
+    @keyframes shine { 0% { transform: translateX(-100%) rotate(45deg); } 100% { transform: translateX(100%) rotate(45deg); } }
+
+    .logo-txt h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .logo-txt h1 .t1 { color: var(--accent-cyan); }
+    .logo-txt h1 .t2 { color: var(--accent-red); }
+    .logo-txt h1 .t3 { color: var(--text-secondary); }
+    .logo-txt .sub { color: var(--text-muted); font-size: 0.68rem; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.1rem; }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.8rem; }
+
+    .pill {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: rgba(15, 40, 71, 0.7); padding: 0.4rem 0.9rem;
+      border-radius: 2rem; border: 1px solid var(--border-blue);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; transition: all 0.3s; }
+    .dot.on { background: var(--accent-green); box-shadow: 0 0 10px rgba(0, 230, 138, 0.6); animation: puls 2s infinite; }
+    @keyframes puls { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .pill-txt { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); }
+
+    .analyzer-thumb {
+      width: 110px; animation: flt 5s ease-in-out infinite;
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,0.4));
+      transition: transform 0.3s; flex-shrink: 0;
+    }
+    .analyzer-thumb:hover { transform: scale(1.06); }
+    @keyframes flt { 0%,100% { transform: translateY(0) rotate(1deg); } 50% { transform: translateY(-5px) rotate(-1deg); } }
+    .analyzer-thumb img { width: 100%; height: auto; border-radius: 6px; object-fit: contain; }
+
+    /* ========== NAV TABS ========== */
+    .nav-tabs {
+      display: flex; gap: 0; overflow-x: auto;
+      background: rgba(10, 22, 40, 0.5);
+      border-bottom: 1px solid rgba(0, 119, 204, 0.08);
+      padding: 0 1rem;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-tabs::-webkit-scrollbar { height: 0; }
+
+    .nav-tab {
+      padding: 0.7rem 1.1rem; font-size: 0.78rem; font-weight: 600;
+      color: var(--text-muted); cursor: pointer; white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s; font-family: inherit; background: none; border-top: none; border-left: none; border-right: none;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .nav-tab:hover { color: var(--text-secondary); }
+    .nav-tab.active { color: var(--accent-cyan); border-bottom-color: var(--accent-cyan); }
+    .nav-tab .tab-icon { font-size: 0.95rem; }
+    .nav-tab .tab-count {
+      background: rgba(0, 119, 204, 0.15); color: var(--accent-cyan);
+      font-size: 0.6rem; padding: 0.1rem 0.4rem; border-radius: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ========== TAB PANELS ========== */
+    .tab-panel { display: none; flex: 1; }
+    .tab-panel.active { display: flex; flex-direction: column; }
+
+    /* ========== ASSISTANT TAB ========== */
+    .assistant-layout { flex: 1; display: flex; flex-direction: column; padding: 1rem 1.5rem; gap: 1rem; }
+
+    .top-row { display: flex; flex-direction: column; gap: 1rem; }
+    @media (min-width: 900px) { .top-row { flex-direction: row; } }
+
+    .cam-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+
+    .cam-frame {
+      position: relative; width: 100%; max-width: 640px; aspect-ratio: 4/3;
+      border-radius: var(--radius-lg); overflow: hidden;
+      border: 2px solid var(--border-blue); background: var(--bg-deep);
+      transition: all 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .cam-frame.on { border-color: rgba(0,119,204,0.6); box-shadow: 0 0 40px var(--glow-blue); }
+    .cam-frame video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+    .cam-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: var(--text-muted); text-align: center; padding: 2rem;
+      background: rgba(6,14,26,0.88); transition: opacity 0.4s;
+    }
+    .cam-overlay .ico { font-size: 2.8rem; margin-bottom: 0.7rem; opacity: 0.4; }
+    .cam-overlay p { font-size: 0.82rem; max-width: 270px; line-height: 1.5; }
+
+    .viz { position: absolute; bottom: 0.6rem; right: 0.6rem; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .viz-c {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(0,119,204,0.7); backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; transition: all 0.4s;
+    }
+    .viz-c.spk { background: rgba(230,57,70,0.85); animation: vp 0.8s infinite; }
+    .viz-c.lst { background: rgba(0,119,204,0.9); box-shadow: 0 0 18px rgba(0,119,204,0.5); }
+    @keyframes vp { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    .viz-c svg { width: 16px; height: 16px; color: white; }
+
+    .cam-btn-area { position: absolute; bottom: 0.8rem; left: 50%; transform: translateX(-50%); z-index: 10; }
+
+    .cbtn {
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.65rem 1.6rem; border: none; border-radius: 3rem;
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+      position: relative; overflow: hidden; backdrop-filter: blur(12px);
+      font-family: 'Inter', sans-serif;
+    }
+    .cbtn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); transition: left 0.5s; }
+    .cbtn:hover::before { left: 100%; }
+    .cbtn:active { transform: scale(0.96); }
+    .cbtn.go { background: linear-gradient(135deg, rgba(0,85,164,0.92), rgba(0,119,204,0.92)); color: white; }
+    .cbtn.go:hover { box-shadow: 0 10px 36px rgba(0,85,164,0.5); transform: translateY(-2px); }
+    .cbtn.stop { background: linear-gradient(135deg, rgba(230,57,70,0.92), rgba(255,107,107,0.92)); color: white; }
+    .cbtn.stop:hover { box-shadow: 0 10px 36px rgba(230,57,70,0.5); transform: translateY(-2px); }
+    .cbtn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    .cbtn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .st-msg { min-height: 1.3rem; text-align: center; font-weight: 500; font-size: 0.8rem; }
+    .st-msg.listening { color: var(--accent-cyan); }
+    .st-msg.speaking { color: var(--accent-red); }
+    .st-msg.connecting { color: var(--accent-orange); }
+    .st-msg.error { color: #f87171; }
+
+    .tr-col { width: 100%; }
+    @media (min-width: 900px) { .tr-col { width: 350px; flex-shrink: 0; } }
+
+    .tr-panel {
+      background: rgba(10,22,40,0.6); backdrop-filter: blur(16px);
+      border-radius: var(--radius-lg); border: 1px solid var(--border-blue);
+      padding: 0.9rem; height: 100%; max-height: 460px;
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .tr-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.4rem; border-bottom: 1px solid rgba(0,119,204,0.12); }
+    .tr-head h3 { color: var(--accent-red); font-size: 0.8rem; }
+    .tr-acts { display: flex; gap: 0.3rem; }
+
+    .abtn {
+      background: rgba(15,40,71,0.6); border: 1px solid var(--border-blue);
+      color: var(--text-secondary); border-radius: var(--radius-sm); padding: 0.28rem 0.5rem;
+      font-size: 0.65rem; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 0.2rem; font-family: inherit;
+    }
+    .abtn:hover { background: rgba(0,119,204,0.2); color: white; border-color: var(--accent-blue); }
+    .abtn.del:hover { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #f87171; }
+    .abtn.ok { background: rgba(0,230,138,0.12); border-color: var(--accent-green); color: var(--accent-green); }
+    .abtn svg { width: 12px; height: 12px; }
+
+    .tr-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+    .tr-empty { color: var(--text-muted); text-align: center; padding: 1rem; font-style: italic; font-size: 0.8rem; }
+
+    .msg { display: flex; flex-direction: column; animation: msl 0.3s ease; position: relative; }
+    @keyframes msl { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .msg.user { align-items: flex-end; }
+    .msg-role { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.1rem; padding: 0 0.4rem; }
+    .msg-b { max-width: 85%; padding: 0.55rem 0.8rem; border-radius: 0.9rem; font-size: 0.8rem; line-height: 1.4; position: relative; }
+    .msg.user .msg-b { background: linear-gradient(135deg, #003d6b, #0055A4); color: white; border-top-right-radius: 0.2rem; }
+    .msg.agent .msg-b { background: linear-gradient(135deg, #9B1B30, #E63946); color: white; border-top-left-radius: 0.2rem; }
+
+    .bcopy { position: absolute; top: 0.2rem; right: 0.2rem; background: rgba(0,0,0,0.3); border: none; color: rgba(255,255,255,0.5); border-radius: 0.3rem; padding: 0.12rem 0.25rem; cursor: pointer; font-size: 0.55rem; opacity: 0; transition: all 0.2s; }
+    .msg:hover .bcopy { opacity: 1; }
+    .bcopy:hover { color: white; }
+    .bcopy svg { width: 10px; height: 10px; }
+
+    .cap-card { background: rgba(10,22,40,0.4); border: 1px solid var(--border-blue); border-radius: 0.7rem; padding: 0.75rem; margin-top: 0.3rem; }
+    .cap-card h3 { color: var(--accent-red); font-size: 0.78rem; margin-bottom: 0.3rem; }
+    .cap-card ul { margin-left: 1rem; color: var(--text-secondary); font-size: 0.72rem; line-height: 1.65; }
+
+    /* ========== INPUT BAR ========== */
+    .inp-wrap { padding: 0 1.5rem 1rem; position: sticky; bottom: 0; z-index: 50; }
+    .inp-bar {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: rgba(10,22,40,0.88); backdrop-filter: blur(20px);
+      border: 1px solid var(--border-blue); border-radius: var(--radius-lg);
+      padding: 0.5rem 0.7rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .inp-bar:focus-within { border-color: rgba(0,119,204,0.5); box-shadow: 0 0 18px var(--glow-blue); }
+
+    .ctx-badge {
+      background: rgba(230,57,70,0.1); border: 1px solid var(--border-red);
+      color: var(--accent-red); font-size: 0.62rem; font-weight: 600;
+      padding: 0.2rem 0.5rem; border-radius: 1rem; white-space: nowrap; display: none;
+      font-family: 'JetBrains Mono', monospace; align-items: center; gap: 0.25rem;
+    }
+    .ctx-badge.show { display: flex; }
+    .ctx-x { cursor: pointer; font-size: 0.75rem; opacity: 0.7; }
+    .ctx-x:hover { opacity: 1; }
+
+    .inp-bar textarea {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text-primary); font-size: 0.85rem; font-family: 'Inter', sans-serif;
+      resize: none; max-height: 90px; min-height: 20px; line-height: 1.4; padding: 0.25rem 0;
+    }
+    .inp-bar textarea::placeholder { color: var(--text-muted); }
+
+    .snd {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,85,164,0.4);
+    }
+    .snd:hover { transform: scale(1.08); }
+    .snd:active { transform: scale(0.95); }
+    .snd:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+    .snd svg { width: 16px; height: 16px; color: white; }
+
+    .inp-hint { text-align: center; font-size: 0.6rem; color: var(--text-dim); margin-top: 0.3rem; font-family: 'JetBrains Mono', monospace; }
+
+    /* ========== CONTENT TABS (shared) ========== */
+    .content-wrap { flex: 1; padding: 1.2rem 1.5rem; overflow-y: auto; }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .section-head h2 { font-size: 1.1rem; font-weight: 800; }
+    .section-head h2 span { color: var(--accent-red); }
+    .section-head .hint { font-size: 0.68rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+    /* ========== FUNC GRID ========== */
+    .funcs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; margin-bottom: 1.2rem; }
+
+    .fcard {
+      background: var(--bg-card); border: 1px solid rgba(0,119,204,0.12);
+      border-radius: var(--radius); padding: 1rem 1.1rem; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden;
+    }
+    .fcard::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: linear-gradient(to bottom, var(--accent-blue), var(--accent-cyan)); opacity: 0; transition: opacity 0.3s; }
+    .fcard:hover { border-color: rgba(0,119,204,0.35); background: var(--bg-surface); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .fcard:hover::before { opacity: 1; }
+    .fcard.open { border-color: var(--accent-red); background: rgba(230,57,70,0.06); box-shadow: 0 0 18px var(--glow-red); }
+    .fcard.open::before { background: linear-gradient(to bottom, var(--accent-red), var(--accent-red-light)); opacity: 1; }
+    .fcard .fi { font-size: 1.5rem; margin-bottom: 0.4rem; display: block; }
+    .fcard .ft { font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .fcard .fd { font-size: 0.7rem; color: var(--text-muted); line-height: 1.4; }
+    .fcard .fb {
+      position: absolute; top: 0.55rem; right: 0.55rem;
+      background: rgba(0,119,204,0.12); border: 1px solid rgba(0,119,204,0.2);
+      color: var(--accent-cyan); font-size: 0.55rem; font-weight: 600;
+      padding: 0.12rem 0.4rem; border-radius: 1rem;
+      font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
+    }
+    .fcard.open .fb { background: rgba(230,57,70,0.12); border-color: var(--border-red); color: var(--accent-red); }
+
+    /* ========== DETAIL PANEL ========== */
+    .detail {
+      background: rgba(10,22,40,0.65); backdrop-filter: blur(16px);
+      border: 1px solid var(--border-red); border-radius: var(--radius-lg);
+      padding: 1.2rem; margin-bottom: 1.2rem;
+      display: none; animation: panIn 0.3s ease;
+    }
+    .detail.show { display: block; }
+    @keyframes panIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .detail-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
+    .detail-head h3 { color: var(--accent-red); font-size: 0.92rem; }
+    .detail-close { background: none; border: 1px solid var(--border-red); color: var(--text-secondary); border-radius: var(--radius-sm); padding: 0.2rem 0.45rem; cursor: pointer; font-size: 0.68rem; font-family: inherit; transition: all 0.2s; }
+    .detail-close:hover { background: rgba(230,57,70,0.12); color: var(--accent-red); }
+    .detail-body { color: var(--text-secondary); font-size: 0.8rem; line-height: 1.7; }
+    .detail-body ul { margin: 0.4rem 0 0.4rem 1.1rem; }
+    .detail-body li { margin-bottom: 0.25rem; }
+    .detail-body strong { color: var(--text-primary); }
+    .detail-body code { background: rgba(0,119,204,0.08); border: 1px solid rgba(0,119,204,0.15); padding: 0.08rem 0.35rem; border-radius: 0.25rem; font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--accent-cyan); }
+    .detail-qs { margin-top: 0.7rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .dqb { background: rgba(15,40,71,0.6); border: 1px solid var(--border-blue); color: var(--text-secondary); border-radius: 2rem; padding: 0.3rem 0.65rem; font-size: 0.7rem; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .dqb:hover { background: rgba(0,119,204,0.15); color: white; border-color: var(--accent-blue); }
+
+    /* ========== TEST CATALOG ========== */
+    .test-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .tfbtn {
+      background: rgba(15,40,71,0.5); border: 1px solid var(--border-blue);
+      color: var(--text-secondary); border-radius: 2rem; padding: 0.35rem 0.8rem;
+      font-size: 0.72rem; cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .tfbtn:hover, .tfbtn.active { background: rgba(0,119,204,0.2); color: white; border-color: var(--accent-blue); }
+
+    .test-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.78rem; }
+    .test-table thead { position: sticky; top: 0; z-index: 5; }
+    .test-table th {
+      background: var(--bg-secondary); color: var(--accent-cyan);
+      padding: 0.6rem 0.8rem; text-align: left; font-weight: 600;
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+      border-bottom: 2px solid var(--accent-blue);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .test-table th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+    .test-table th:last-child { border-radius: 0 var(--radius-sm) 0 0; }
+    .test-table td { padding: 0.55rem 0.8rem; border-bottom: 1px solid rgba(0,119,204,0.08); }
+    .test-table tr { transition: background 0.2s; }
+    .test-table tbody tr:hover { background: rgba(0,119,204,0.05); }
+    .test-table .cat-badge {
+      display: inline-block; padding: 0.1rem 0.4rem; border-radius: 1rem;
+      font-size: 0.6rem; font-weight: 600;
+    }
+    .cat-hep { background: rgba(0,230,138,0.12); color: var(--accent-green); border: 1px solid var(--border-green); }
+    .cat-ren { background: rgba(0,201,255,0.12); color: var(--accent-cyan); border: 1px solid rgba(0,201,255,0.25); }
+    .cat-lip { background: rgba(243,156,18,0.12); color: var(--accent-orange); border: 1px solid var(--border-orange); }
+    .cat-dia { background: rgba(230,57,70,0.12); color: var(--accent-red); border: 1px solid var(--border-red); }
+    .cat-inf { background: rgba(168,85,247,0.12); color: var(--accent-purple); border: 1px solid rgba(168,85,247,0.25); }
+    .cat-ion { background: rgba(255,217,61,0.12); color: var(--accent-yellow); border: 1px solid rgba(255,217,61,0.25); }
+    .cat-prot { background: rgba(0,119,204,0.12); color: var(--accent-blue); border: 1px solid var(--border-blue); }
+    .cat-auto { background: rgba(255,107,107,0.12); color: var(--accent-red-light); border: 1px solid rgba(255,107,107,0.25); }
+
+    .test-search {
+      width: 100%; padding: 0.6rem 1rem; background: var(--bg-card);
+      border: 1px solid var(--border-blue); border-radius: var(--radius);
+      color: white; font-size: 0.82rem; outline: none; margin-bottom: 1rem;
+      font-family: inherit; transition: border-color 0.2s;
+    }
+    .test-search:focus { border-color: var(--accent-cyan); box-shadow: 0 0 12px var(--glow-blue); }
+    .test-search::placeholder { color: var(--text-muted); }
+
+    /* ========== ERROR CODES ========== */
+    .err-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.7rem; }
+    .err-card {
+      background: var(--bg-card); border: 1px solid rgba(0,119,204,0.12);
+      border-radius: var(--radius); padding: 0.9rem 1rem; transition: all 0.3s;
+    }
+    .err-card:hover { border-color: rgba(230,57,70,0.3); background: rgba(230,57,70,0.04); }
+    .err-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .err-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.95rem; color: var(--accent-red); }
+    .err-sev {
+      font-size: 0.58rem; font-weight: 600; padding: 0.15rem 0.45rem; border-radius: 1rem;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .sev-high { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .sev-med { background: rgba(243,156,18,0.15); color: var(--accent-orange); border: 1px solid var(--border-orange); }
+    .sev-low { background: rgba(0,230,138,0.15); color: var(--accent-green); border: 1px solid var(--border-green); }
+    .err-title { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.3rem; }
+    .err-desc { font-size: 0.73rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 0.4rem; }
+    .err-fix { font-size: 0.73rem; color: var(--text-secondary); line-height: 1.45; }
+    .err-fix strong { color: var(--accent-green); }
+
+    /* ========== MAINTENANCE ========== */
+    .maint-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.8rem; }
+    .maint-card {
+      background: var(--bg-card); border: 1px solid rgba(0,119,204,0.12);
+      border-radius: var(--radius); padding: 1rem; transition: all 0.3s;
+    }
+    .maint-card:hover { border-color: rgba(0,230,138,0.3); box-shadow: 0 0 15px var(--glow-green); }
+    .maint-freq {
+      display: inline-block; padding: 0.15rem 0.5rem; border-radius: 1rem;
+      font-size: 0.6rem; font-weight: 700; margin-bottom: 0.5rem;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .freq-daily { background: rgba(0,230,138,0.12); color: var(--accent-green); border: 1px solid var(--border-green); }
+    .freq-weekly { background: rgba(0,201,255,0.12); color: var(--accent-cyan); border: 1px solid rgba(0,201,255,0.25); }
+    .freq-monthly { background: rgba(243,156,18,0.12); color: var(--accent-orange); border: 1px solid var(--border-orange); }
+    .freq-quarterly { background: rgba(168,85,247,0.12); color: var(--accent-purple); border: 1px solid rgba(168,85,247,0.25); }
+    .freq-annual { background: rgba(230,57,70,0.12); color: var(--accent-red); border: 1px solid var(--border-red); }
+    .maint-title { font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .maint-steps { margin-left: 1rem; color: var(--text-secondary); font-size: 0.74rem; line-height: 1.6; }
+    .maint-steps li { margin-bottom: 0.15rem; }
+    .maint-time { margin-top: 0.5rem; font-size: 0.68rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+    /* ========== REFERENCE TAB ========== */
+    .ref-section { margin-bottom: 2rem; }
+    .ref-section h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.8rem; color: var(--accent-cyan); }
+
+    .compare-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.78rem; margin-bottom: 1.5rem; }
+    .compare-table th { background: var(--bg-secondary); color: var(--accent-cyan); padding: 0.6rem 0.8rem; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; border-bottom: 2px solid var(--accent-blue); font-family: 'JetBrains Mono', monospace; }
+    .compare-table td { padding: 0.55rem 0.8rem; border-bottom: 1px solid rgba(0,119,204,0.08); }
+    .compare-table tbody tr:hover { background: rgba(0,119,204,0.05); }
+
+    .gloss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.6rem; }
+    .gloss-item { background: var(--bg-card); border: 1px solid rgba(0,119,204,0.08); border-radius: var(--radius-sm); padding: 0.7rem 0.85rem; }
+    .gloss-term { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 0.8rem; color: var(--accent-cyan); margin-bottom: 0.2rem; }
+    .gloss-def { font-size: 0.73rem; color: var(--text-secondary); line-height: 1.45; }
+
+    .faq-item { background: var(--bg-card); border: 1px solid rgba(0,119,204,0.08); border-radius: var(--radius); margin-bottom: 0.6rem; overflow: hidden; }
+    .faq-q { padding: 0.8rem 1rem; cursor: pointer; font-weight: 600; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; }
+    .faq-q:hover { background: rgba(0,119,204,0.05); }
+    .faq-q .arrow { transition: transform 0.3s; color: var(--accent-cyan); }
+    .faq-q.open .arrow { transform: rotate(180deg); }
+    .faq-a { padding: 0 1rem 0.8rem; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; display: none; }
+    .faq-a.show { display: block; }
+
+    .parts-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.78rem; }
+    .parts-table th { background: var(--bg-secondary); color: var(--accent-cyan); padding: 0.55rem 0.7rem; text-align: left; font-weight: 600; font-size: 0.68rem; text-transform: uppercase; border-bottom: 2px solid var(--accent-blue); font-family: 'JetBrains Mono', monospace; }
+    .parts-table td { padding: 0.5rem 0.7rem; border-bottom: 1px solid rgba(0,119,204,0.08); }
+    .parts-table tbody tr:hover { background: rgba(0,119,204,0.05); }
+
+    /* ========== TOOLS BAR ========== */
+    .tbar {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+      padding: 0.5rem 1.5rem; min-height: 2rem;
+      border-bottom: 1px solid rgba(0,119,204,0.06);
+    }
+    .tchip {
+      background: rgba(15,40,71,0.6); border: 1px solid var(--border-blue);
+      padding: 0.3rem 0.65rem; border-radius: 2rem;
+      display: flex; align-items: center; gap: 0.35rem;
+      font-size: 0.75rem; animation: ci 0.3s ease;
+    }
+    @keyframes ci { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    .tchip.rg { border-color: var(--accent-blue); }
+    .tchip.pr { background: rgba(230,57,70,0.12); border-color: var(--accent-red); }
+    .tchip .cx { margin-left: 0.15rem; cursor: pointer; color: var(--text-muted); font-size: 0.85rem; }
+    .tchip .cx:hover { color: #ef4444; }
+
+    /* ========== TOAST ========== */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: rgba(15,40,71,0.95); border: 1px solid var(--accent-blue);
+      color: white; padding: 0.65rem 1.3rem; border-radius: 2rem;
+      font-size: 0.8rem; z-index: 2000; backdrop-filter: blur(16px);
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: var(--shadow);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.err { border-color: #ef4444; background: rgba(100,20,20,0.95); }
+
+    /* ========== MODAL ========== */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; backdrop-filter: blur(8px); }
+    .modal { background: linear-gradient(160deg, var(--bg-primary), var(--bg-secondary)); border: 1px solid var(--accent-blue); border-radius: var(--radius-lg); padding: 2rem; max-width: 480px; width: 100%; box-shadow: var(--shadow-lg); }
+    .modal h2 { margin-bottom: 0.5rem; color: var(--accent-red); font-size: 1.2rem; }
+    .modal p { margin-bottom: 1.1rem; color: var(--text-secondary); font-size: 0.8rem; line-height: 1.5; }
+    .modal a { color: var(--accent-cyan); }
+    .modal input { width: 100%; padding: 0.65rem 0.9rem; background: var(--bg-deep); border: 1px solid var(--accent-blue); border-radius: var(--radius-sm); color: white; font-size: 0.8rem; margin-bottom: 0.9rem; outline: none; transition: border-color 0.2s; }
+    .modal input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 10px var(--glow-blue); }
+    .modal .mgo { width: 100%; padding: 0.65rem; border: none; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan)); color: white; font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+    .modal .mgo:hover { box-shadow: 0 4px 18px rgba(0,85,164,0.4); }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,119,204,0.25); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0,119,204,0.45); }
+
+    @media (max-width: 767px) {
+      header { padding: 0.7rem 1rem; }
+      .logo-txt h1 { font-size: 1rem; }
+      .analyzer-thumb { width: 80px; }
+      .nav-tab { padding: 0.6rem 0.8rem; font-size: 0.72rem; }
+      .content-wrap { padding: 0.8rem 1rem; }
+      .inp-wrap { padding: 0 1rem 0.8rem; }
+      .funcs-grid { grid-template-columns: 1fr; }
+      .err-grid { grid-template-columns: 1fr; }
+      .maint-grid { grid-template-columns: 1fr; }
+      .gloss-grid { grid-template-columns: 1fr; }
+      .test-table { font-size: 0.7rem; }
+      .test-table th, .test-table td { padding: 0.4rem 0.5rem; }
+    }
+  
+  /* LOGO FIX MINDRAY */
+ .logo-container,.logo, #logo,.mindray-logo{
+    max-width:150px!important;
+    max-height:150px!important;
+    opacity:0.08!important;
+    pointer-events:none!important;
+    z-index:0!important;
+  }
+ .logo-container svg,.logo-container img,.logo svg,.logo img{
+    width:100%!important;
+    height:auto!important;
+  }
+
+</style>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0891b2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+  
+  function exportRapport(htmlContent) {
+    var blob = new Blob([htmlContent], {type: 'text/html;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'rapport_mindray_' + new Date().toISOString().split('T')[0] + '.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+</script>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-grp">
+      <div class="logo-ico">MR</div>
+      <div class="logo-txt">
+        <h1><span class="t1">EXPERT</span> <span class="t2">MINDRAY</span> <span class="t3">BS 200/240</span></h1>
+        <p class="sub">Assistant vocal & texte — Biochimie clinique</p>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="pill"><div class="dot" id="stDot"></div><span class="pill-txt" id="stTxt">IDLE</span></div>
+      <div class="analyzer-thumb">
+        <img src="https://www.mindray.com/content/dam/mindray/products/chemistry-analyzer/bs-200m/bs-200m-01.png" alt="Mindray BS 200" onerror="this.style.display='none'">
+      </div>
+    </div>
+  </header>
+
+  <!-- NAV TABS -->
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-tab="assistant"><span class="tab-icon">🎙️</span> Assistant</button>
+    <button class="nav-tab" data-tab="fonctions"><span class="tab-icon">⚙️</span> Fonctionnalités <span class="tab-count">16</span></button>
+    <button class="nav-tab" data-tab="tests"><span class="tab-icon">🧪</span> Catalogue Tests <span class="tab-count">30</span></button>
+    <button class="nav-tab" data-tab="erreurs"><span class="tab-icon">⚠️</span> Codes Erreur <span class="tab-count">16</span></button>
+    <button class="nav-tab" data-tab="maintenance"><span class="tab-icon">🛠️</span> Maintenance</button>
+    <button class="nav-tab" data-tab="reference"><span class="tab-icon">📚</span> Références</button>
+  </nav>
+
+  <!-- ==================== TAB: ASSISTANT ==================== -->
+  <div class="tab-panel active" id="tab-assistant">
+    <div class="tbar" id="toolsBar"></div>
+    <div class="assistant-layout">
+      <div class="top-row">
+        <div class="cam-col">
+          <div class="cam-frame" id="camFrame">
+            <video id="vid" autoplay playsinline muted></video>
+            <div class="cam-overlay" id="camOv">
+              <div class="ico">🔬</div>
+              <p>Cliquez pour démarrer l'assistance expert Mindray BS 200/240</p>
+            </div>
+            <div class="viz"><div class="viz-c" id="vizC"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg></div></div>
+            <div class="cam-btn-area">
+              <button id="cBtn" class="cbtn go">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                <span id="cLbl">Démarrer l'Expert</span>
+              </button>
+            </div>
+            <canvas id="cvs" style="display:none"></canvas>
+          </div>
+          <div class="st-msg" id="stMsg"></div>
+        </div>
+        <div class="tr-col">
+          <div class="tr-panel">
+            <div class="tr-head">
+              <h3>🔬 Expert Mindray</h3>
+              <div class="tr-acts">
+                <button class="abtn" id="copyAll"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg> Copier</button>
+                <button class="abtn del" id="delAll"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg> Suppr.</button>
+              </div>
+            </div>
+            <div class="tr-body" id="trBody">
+              <div class="tr-empty">La transcription apparaîtra ici...</div>
+              <div class="cap-card">
+                <h3>🔬 Expert Mindray BS 200 / BS 240</h3>
+                <p style="color:var(--text-secondary);font-size:0.72rem;">Je peux vous aider avec :</p>
+                <ul>
+                  <li>Installation et mise en service</li>
+                  <li>Configuration des paramètres d'analyse</li>
+                  <li>Gestion des réactifs et calibrateurs</li>
+                  <li>Maintenance préventive et curative</li>
+                  <li>Codes d'erreur et dépannage</li>
+                  <li>Programmation des panels de tests</li>
+                  <li>Contrôle qualité (CQ) et validation</li>
+                  <li>Connexion au LIS (HL7/ASTM)</li>
+                  <li>Nettoyage cuve de réaction</li>
+                  <li>Remplacement lampes et pièces</li>
+                  <li>Mode ISE (Na+, K+, Cl-)</li>
+                  <li>Sauvegarde et export de données</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="inp-wrap">
+      <div class="inp-bar">
+        <span class="ctx-badge" id="ctxBadge"><span id="ctxTxt"></span><span class="ctx-x" id="ctxX">✕</span></span>
+        <textarea id="txtIn" rows="1" placeholder="Posez votre question sur le Mindray BS 200/240..." maxlength="2000"></textarea>
+        <button class="snd" id="sndBtn" disabled><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg></button>
+      </div>
+      <p class="inp-hint">Entrée pour envoyer · Maj+Entrée pour saut de ligne</p>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: FONCTIONNALITÉS ==================== -->
+  <div class="tab-panel" id="tab-fonctions">
+    <div class="content-wrap">
+      <div class="section-head"><h2>Fonctionnalités <span>Expert</span></h2><span class="hint">Cliquez pour les détails</span></div>
+      <div id="detailPanel" class="detail"><div class="detail-head"><h3 id="detTitle"></h3><button class="detail-close" id="detClose">Fermer ✕</button></div><div class="detail-body" id="detBody"></div><div class="detail-qs" id="detQs"></div></div>
+      <div class="funcs-grid" id="funcsGrid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: CATALOGUE TESTS ==================== -->
+  <div class="tab-panel" id="tab-tests">
+    <div class="content-wrap">
+      <div class="section-head"><h2>Catalogue des <span>Tests Biochimiques</span></h2><span class="hint">30 tests • BS 200/240</span></div>
+      <input type="text" class="test-search" id="testSearch" placeholder="🔍 Rechercher un test (nom, code, catégorie)...">
+      <div class="test-filters" id="testFilters"></div>
+      <div style="overflow-x:auto;">
+        <table class="test-table" id="testTable">
+          <thead><tr><th>Code</th><th>Test</th><th>Catégorie</th><th>Méthode</th><th>Échantillon</th><th>Valeurs de référence</th><th>λ (nm)</th></tr></thead>
+          <tbody id="testTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: CODES ERREUR ==================== -->
+  <div class="tab-panel" id="tab-erreurs">
+    <div class="content-wrap">
+      <div class="section-head"><h2>Base de données <span>Codes d'erreur</span></h2><span class="hint">16 codes • Dépannage</span></div>
+      <input type="text" class="test-search" id="errSearch" placeholder="🔍 Rechercher un code d'erreur (E001, sonde, photomètre...)">
+      <div class="err-grid" id="errGrid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: MAINTENANCE ==================== -->
+  <div class="tab-panel" id="tab-maintenance">
+    <div class="content-wrap">
+      <div class="section-head"><h2>Planning de <span>Maintenance</span></h2><span class="hint">Programme complet BS 200/240</span></div>
+      <div class="maint-grid" id="maintGrid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: RÉFÉRENCES ==================== -->
+  <div class="tab-panel" id="tab-reference">
+    <div class="content-wrap">
+
+      <!-- COMPARISON TABLE -->
+      <div class="ref-section">
+        <h3>📊 Comparaison BS 200 vs BS 240</h3>
+        <div style="overflow-x:auto;">
+          <table class="compare-table" id="cmpTable">
+            <thead><tr><th>Caractéristique</th><th>Mindray BS 200</th><th>Mindray BS 240</th></tr></thead>
+            <tbody id="cmpBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PARTS LIST -->
+      <div class="ref-section">
+        <h3>🔩 Pièces et consommables de référence</h3>
+        <div style="overflow-x:auto;">
+          <table class="parts-table" id="partsTable">
+            <thead><tr><th>Pièce</th><th>Réf. Mindray</th><th>Compatibilité</th><th>Durée de vie</th><th>Remarques</th></tr></thead>
+            <tbody id="partsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GLOSSARY -->
+      <div class="ref-section">
+        <h3>📖 Glossaire technique</h3>
+        <div class="gloss-grid" id="glossGrid"></div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="ref-section">
+        <h3>❓ Questions fréquentes (FAQ)</h3>
+        <div id="faqList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- API KEY MODAL -->
+<div class="modal-bg" id="apiKeyModal" style="display:none">
+  <div class="modal">
+    <h2>Clé API Gemini requise</h2>
+    <p>Entrez votre clé API Gemini pour activer l'assistant vocal. Obtenez-la sur <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>.</p>
+    <input type="password" id="apiKeyIn" placeholder="Entrez votre clé API...">
+    <button onclick="saveKey()" class="mgo">Enregistrer</button>
+  </div>
+</div>
+
+<script type="module">
+import { GoogleGenAI } from 'https://esm.sh/@google/genai@^1.34.0';
+
+/* ============================================================
+   DATA: FUNCTIONALITIES (16)
+============================================================ */
+const FUNCS=[
+{id:'install',i:'🔧',t:'Installation et mise en service',d:'Procédures d\'installation, raccordements, initialisation et validation.',b:'Setup',
+q:['Comment installer le BS 240 ?','Quels raccordements nécessaires ?','Valider l\'installation ?'],
+body:`<p><strong>Procédure complète d'installation :</strong></p><ul>
+<li><strong>Emplacement :</strong> Surface plane, stable, à l'abri du soleil direct, vibrations et courants d'air. Température : 15-30°C, humidité : 30-80% RH.</li>
+<li><strong>Alimentation :</strong> 220V ± 10%, 50/60 Hz, prise dédiée avec mise à la terre. Utiliser un UPS recommandé (1000 VA minimum).</li>
+<li><strong>Eau :</strong> Eau déionisée ou distillée, résistivité > 1 MΩ·cm, pression 0.5-5 bar, débit minimum 1 L/min.</li>
+<li><strong>Drain :</strong> Hauteur max 1 m au-dessus du sol, diamètre interne ≥ 25 mm, siphon obligatoire.</li>
+<li><strong>Initialisation :</strong> Allumer → test d'initialisation auto → vérifier mouvements bras pipeteurs → contrôler température cuve (37°C ± 0.1°C).</li>
+<li><strong>Validation :</strong> Test de blanc de cuve, vérification linéarité photomètre, calibration initiale avec calibrateurs Mindray.</li>
+<li><strong>Réseau :</strong> Configurer IP, masque, passerelle pour connexion LIS. Menu <code>Système > Réseau</code>.</li>
+<li><strong>Documentation :</strong> Remplir la fiche d'installation, noter les numéros de série, dates et résultats des tests de validation.</li></ul>`},
+
+{id:'config',i:'⚙️',t:'Configuration des paramètres d\'analyse',d:'Réglage longueurs d\'onde, volumes, temps d\'incubation, points de mesure.',b:'Paramètres',
+q:['Configurer un test glucose ?','Quelle λ pour l\'ALAT ?','Régler les volumes ?'],
+body:`<p><strong>Configuration des paramètres :</strong></p><ul>
+<li><strong>Longueurs d'onde :</strong> 8 disponibles : 340, 405, 450, 505, 546, 570, 630, 660 nm. Sélectionner primaire et secondaire (bichromatique) selon le test.</li>
+<li><strong>Volume échantillon :</strong> 2-35 µL. Ajuster selon concentration attendue et mode de mesure.</li>
+<li><strong>Volume réactif :</strong> R1: 100-350 µL, R2: 0-180 µL. BS 240 ajoute R3: 0-90 µL.</li>
+<li><strong>Temps d'incubation :</strong> 0-10 min. Pour cinétiques : délai (delay time) + durée de mesure (measuring time).</li>
+<li><strong>Points de mesure :</strong> Minimum 6 pour cinétiques. Intervalle configurable (10-30 secondes).</li>
+<li><strong>Modes :</strong> Endpoint (absolue), cinétique (vitesse), turbidimétrie, bichromatique, ISE (électrolytes).</li>
+<li><strong>Dilution :</strong> Auto 1/2, 1/5, 1/10, 1/20. Activer pour échantillons à haute concentration.</li>
+<li><strong>Facteur de correction :</strong> Appliquer un facteur multiplicatif si nécessaire (0.1-99.9).</li></ul>`},
+
+{id:'reagents',i:'🧪',t:'Gestion des réactifs et calibrateurs',d:'Chargement, suivi niveaux, péremption, chaîne du froid, calibrateurs.',b:'Réactifs',
+q:['Charger les réactifs ?','Quels calibrateurs ?','Dates de péremption ?'],
+body:`<p><strong>Gestion des réactifs et calibrateurs :</strong></p><ul>
+<li><strong>Chargement :</strong> Plateau réfrigéré (2-12°C). Scanner code-barres pour suivi auto. Positions assignées par le logiciel.</li>
+<li><strong>Suivi niveaux :</strong> Calcul auto du nombre de tests restants. Alertes configurables dans <code>Système > Alertes</code>.</li>
+<li><strong>Péremption :</strong> Saisir date d'ouverture et date de péremption post-ouverture. Alerte 7 jours avant expiration.</li>
+<li><strong>Calibrateurs :</strong> Mindray ou compatibles. Aliquoter à -20°C. Préparer fraîchement avant calibration. Niveaux 1 et 2 minimum.</li>
+<li><strong>Contrôles :</strong> Sérums niveau 1 (normal) et 2 (pathologique) quotidiens. Ajouter niveau 3 si disponible.</li>
+<li><strong>Compatibilité :</strong> BS 200 : R1 + R2. BS 240 : R1 + R2 + R3 pour méthodes complexes (ex: immunoturbidimétrie).</li>
+<li><strong>Stockage :</strong> Réfrigéré 2-8°C pour réactifs ouverts. -20°C pour calibrateurs aliquotés. Éviter les cycles congélation/décongélation.</li></ul>`},
+
+{id:'maintenance',i:'🛠️',t:'Maintenance préventive et curative',d:'Programmes quotidien, hebdomadaire, mensuel, annuel.',b:'Maintenance',
+q:['Maintenance quotidienne ?','Nettoyer la cuve ?','Quand remplacer la lampe ?'],
+body:`<p><strong>Programme de maintenance :</strong></p><ul>
+<li><strong>Quotidienne :</strong> Niveaux réactifs/rinçage. Nettoyer sondes (solution enzymatique). Contrôler poubelle. Programme nettoyage auto.</li>
+<li><strong>Hebdomadaire :</strong> Nettoyage cuve (détergent Mindray). Vérifier tuyaux (fuites). Nettoyer plateau échantillon. Vérifier calibrateurs.</li>
+<li><strong>Mensuelle :</strong> Vérifier lampes (remplacer si > 750h). Contrôler courroies/vis. Mettre à jour firmware. Vérifier capteurs de niveau.</li>
+<li><strong>Trimestrielle :</strong> Lubrification rails de translation. Vérification complète des systèmes pneumatiques. Nettoyage profond des sondes.</li>
+<li><strong>Annuelle :</strong> Remplacement préventif lampe. Contrôle technique Mindray complet. Vérification métrologique (traçabilité).</li>
+<li><strong>Journal :</strong> Documenter dans <code>Maintenance > Historique</code> pour traçabilité qualité.</li></ul>`},
+
+{id:'errors',i:'⚠️',t:'Codes d\'erreur et dépannage',d:'Identification et résolution des codes E001 à E099.',b:'Dépannage',
+q:['Erreur E001 ?','Résoudre E004 ?','Mon automate affiche E005'],
+body:`<p>Voir l'onglet <strong>Codes Erreur</strong> pour la base complète de 16 codes avec causes, solutions et sévérité.</p><ul>
+<li><strong>E001-E006 :</strong> Erreurs de sondes et bras pipeteur</li>
+<li><strong>E004-E005 :</strong> Erreurs photomètre et température</li>
+<li><strong>E010-E012 :</strong> Erreurs communication et réseau</li>
+<li><strong>E015-E020 :</strong> Erreurs cuve et système hydraulique</li>
+<li><strong>E025-E030 :</strong> Erreurs ISE et électrolytes</li>
+<li><strong>E050-E099 :</strong> Erreurs système et firmware</li></ul>
+<p>Consultez la section <strong>Codes Erreur</strong> pour le détail complet avec solutions étape par étape.</p>`},
+
+{id:'panels',i:'📋',t:'Programmation des panels de tests',d:'Bilans hépatique, rénal, lipidique, diabétique, personnalisés.',b:'Panels',
+q:['Bilan hépatique ?','Tests bilan rénal ?','Capacité BS 200 vs 240 ?'],
+body:`<p><strong>Panels de tests :</strong></p><ul>
+<li><strong>Bilan hépatique :</strong> ALAT, ASAT, GGT, PAL, Bilirubine totale + directe, TP, Albumine, Pré-albumine.</li>
+<li><strong>Bilan rénal :</strong> Créatinine (Jaffé/Enzymatique), Urée, Acide urique, Calcium, Phosphore, Cystatine C.</li>
+<li><strong>Bilan lipidique :</strong> Cholestérol total, HDL, LDL (calculé direct), Triglycérides, Apo A1, Apo B.</li>
+<li><strong>Bilan diabétique :</strong> Glucose, HbA1c (si module), Fructosamine, Insuline, Peptide C.</li>
+<li><strong>Bilan inflammatoire :</strong> CRP, ASLO, RF, CRP ultra-sensible, Complément C3/C4.</li>
+<li><strong>Bilan thyroïdien :</strong> TSH, T3, T4, FT3, FT4 (si module immunologique).</li>
+<li><strong>Création :</strong> Menu <code>Test > Panel > Nouveau</code>. Nom, tests, ordre, code raccourci.</li>
+<li><strong>Capacité :</strong> BS 200: 200 tests/h (400 ISE). BS 240: 240 tests/h (480 ISE).</li></ul>`},
+
+{id:'qc',i:'✅',t:'Contrôle qualité (CQ) et validation',d:'Westgard, Levey-Jennings, validation et rejet des résultats.',b:'CQ',
+q:['Règles de Westgard ?','Valider un résultat ?','Graphique Levey-Jennings ?'],
+body:`<p><strong>Contrôle qualité complet :</strong></p><ul>
+<li><strong>Sérums :</strong> Niveaux 1 (normal) et 2 (pathologique) quotidiens. Minimum 2 niveaux/session.</li>
+<li><strong>Règles Westgard :</strong></li>
+<ul><li><code>1-2s</code> : Alerte (±2 ET). Vérifier sans rejeter.</li>
+<li><code>1-3s</code> : Rejet (±3 ET). Lot rejeté.</li>
+<li><code>2-2s</code> : Rejet (2 consécutifs même côté ±2 ET).</li>
+<li><code>R-4s</code> : Rejet (différence 2 consécutifs > 4 ET).</li>
+<li><code>4-1s</code> : Rejet (4 consécutifs même côté ±1 ET).</li>
+<li><code>10x</code> : Rejet (10 consécutifs même côté moyenne).</li></ul>
+<li><strong>Levey-Jennings :</strong> <code>CQ > Graphiques</code>. Tendances, dérives, sauts.</li>
+<li><strong>Validation :</strong> Cohérence inter-paramètres, valeurs extrêmes, deltas patients.</li>
+<li><strong>Enregistrement :</strong> Archiver les graphiques CQ mensuellement. Conservation 2 ans minimum.</li></ul>`},
+
+{id:'lis',i:'🔗',t:'Connexion au LIS',d:'HL7/ASTM, transfert bidirectionnel, mapping des codes.',b:'LIS',
+q:['Connecter au LIS ?','Protocole HL7 ?','Transfert ne fonctionne pas'],
+body:`<p><strong>Connexion au LIS :</strong></p><ul>
+<li><strong>Interface :</strong> RS232 (null modem) ou Ethernet TCP/IP. BS 240 ajoute USB.</li>
+<li><strong>Protocoles :</strong> HL7 v2.x ou ASTM E1394. Menu <code>Système > Communication</code>.</li>
+<li><strong>Paramètres série :</strong> 9600/19200 baud, 8 bits, pas de parité, 1 stop, XON/XOFF.</li>
+<li><strong>TCP/IP :</strong> IP serveur LIS, port 5000-5100, timeout 30s.</li>
+<li><strong>Bidirectionnel :</strong> Activer download (ordres) et upload (résultats) dans <code>Communication</code>.</li>
+<li><strong>Mapping :</strong> Correspondance codes tests automate ↔ LIS. <code>Communication > Mapping</code>.</li>
+<li><strong>Test :</strong> Bouton <code>Test</code> dans paramètres communication.</li></ul>`},
+
+{id:'cuvette',i:'🧫',t:'Nettoyage de la cuve de réaction',d:'Procédures quotidienne, hebdomadaire, décontamination.',b:'Cuve',
+q:['Nettoyer la cuve ?','Quel détergent ?','Quand remplacer la cuve ?'],
+body:`<p><strong>Cuve de réaction :</strong></p><ul>
+<li><strong>Auto quotidien :</strong> Rinçage entre tests avec liquide de rinçage. Vérifier niveau.</li>
+<li><strong>Programmé :</strong> Menu <code>Maintenance > Nettoyage cuve</code>. Détergent Mindray (réf. 018-005080-00). ~15 min.</li>
+<li><strong>Hebdomadaire :</strong> Solution détergent 2%. Programme nettoyage profond. Rincer 3× eau distillée.</li>
+<li><strong>Décontamination :</strong> Hypochlorite 0.5% (10 min contact). Rincer 3×.</li>
+<li><strong>Vérification :</strong> Blanc de cuve (absorbance < 0.001 toutes λ). Répéter si non conforme.</li>
+<li><strong>Remplacement :</strong> Tous les 12 mois ou si rayures/altération.</li></ul>`},
+
+{id:'lamps',i:'💡',t:'Remplacement des lampes et pièces',d:'Lampe halogène, sondes, joints, courroies, filtres.',b:'Pièces',
+q:['Remplacer la lampe ?','Changer les sondes ?','Pièces d\'usure ?'],
+body:`<p><strong>Pièces d'usure :</strong></p><ul>
+<li><strong>Lampe halogène :</strong> ~750h. Vérifier: <code>Maintenance > Photomètre > Test lampe</code>. Éteindre, attendre 30 min, remplacer, recalibrer.</li>
+<li><strong>Sonde échantillon :</strong> Remplacer si débit irrégulier/obstruction persistante.</li>
+<li><strong>Sonde réactif :</strong> Même procédure. Vérifier alignement après remplacement.</li>
+<li><strong>Joints toriques :</strong> Pistons seringue tous les 6 mois ou si fuite.</li>
+<li><strong>Courroies :</strong> Vérifier tension tous les 3 mois. Remplacer si usure/bruit.</li>
+<li><strong>Filtre à air :</strong> Nettoyer mensuellement, remplacer tous les 6 mois.</li>
+<li><strong>Liquide rinçage :</strong> Réapprovisionner. 5L réserve min. Solution Mindray uniquement.</li></ul>`},
+
+{id:'etalonnage',i:'📐',t:'Étalonnage et calibration',d:'Procédures de calibration, points de calibration, acceptation.',b:'Calibration',
+q:['Comment calibrer ?','Combien de points ?','Calibration rejetée ?'],
+body:`<p><strong>Procédure de calibration :</strong></p><ul>
+<li><strong>Fréquence :</strong> Quotidienne pour la plupart des tests. Hebdomadaire pour tests stables. Après changement lot réactif. Après remplacement lampe.</li>
+<li><strong>Points :</strong> 1 point (facteur), 2 points (linéaire), multi-points (non-linéaire, spline). Choisir selon la méthode.</li>
+<li><strong>Calibrateurs :</strong> Niveau 0 (blanc), niveau 1 (bas), niveau 2 (haut). Utiliser les calibrateurs Mindray recommandés.</li>
+<li><strong>Critères d'acceptation :</strong> Régression linéaire R² > 0.995. Écart entre points théoriques et mesurés < 5%. CV répétitions < 3%.</li>
+<li><strong>Courbe :</strong> Vérifier la forme dans <code>Calibration > Courbe</code>. Points aberrants à exclure manuellement si justifié.</li>
+<li><strong>Validation :</strong> Contrôler avec sérums de contrôle après chaque calibration. Si CQ échoue, recalibrer.</li></ul>`},
+
+{id:'echantillons',i:'🩸',t:'Gestion des échantillons',d:'Identification, types, pré-analytique, interférences.',b:'Échantillons',
+q:['Types d\'échantillons ?','Interférences ?','Comment identifier ?'],
+body:`<p><strong>Gestion des échantillons :</strong></p><ul>
+<li><strong>Types :</strong> Sérum, plasma (héparine, EDTA, citrate), urine, LCR, liquide de ponction. Chaque test a son type recommandé.</li>
+<li><strong>Identification :</strong> Code-barres (1D/2D) ou saisie manuelle. Le BS 240 supporte les rack 10 positions et le mode STAT prioritaire.</li>
+<li><strong>Pré-analytique :</strong> Centrifuger sérum/plasma 10 min à 3000-4000 g. Éviter hémolyse (H), lipémie (L), ictère (I). L'automate détecte ces interférences automatiquement (indices HIL).</li>
+<li><strong>Volume minimum :</strong> 100 µL en mode normal, 50 µL en mode micro-échantillon.</li>
+<li><strong>Stabilité :</strong> Sérum 2-8°C : 7 jours. Urine 2-8°C : 48h. Respecter les délais pour les analytes instables (bilirubine, lactate).</li>
+<li><strong>Repose échantillon :</strong> En cas de redemande, l'échantillon reste dans le plateau jusqu'à 2h après le dernier test.</li></ul>`},
+
+{id:'ise',i:'⚡',t:'Mode ISE (Électrolytes)',d:'Na+, K+, Cl-, CO2, mesure potentiométrique directe/indirecte.',b:'ISE',
+q:['Comment fonctionne l\'ISE ?','Direct vs indirect ?','Calibration ISE ?'],
+body:`<p><strong>Module ISE (Ion-Selective Electrode) :</strong></p><ul>
+<li><strong>Ions mesurés :</strong> Na+ (120-160 mmol/L), K+ (3.5-5.5 mmol/L), Cl- (96-110 mmol/L), CO2 total (22-32 mmol/L).</li>
+<li><strong>Mode direct :</strong> Échantillon non dilué. Plus rapide, plus précis pour les valeurs extrêmes. Recommandé pour urgences.</li>
+<li><strong>Mode indirect :</strong> Échantillon dilué. Corrige les effets de matrice. Recommandé pour routine.</li>
+<li><strong>Calibration :</strong> 2 points (bas/haut) automatique toutes les 4h. Solution de référence Mindray ISE.</li>
+<li><strong>Maintenance :</strong> Remplacer les électrodes tous les 6-12 mois. Nettoyer les électrodes avec la solution de nettoyage ISE hebdomadairement.</li>
+<li><strong>Débit :</strong> +200 tests/h (BS 200: total 400/h avec ISE, BS 240: 480/h).</li></ul>`},
+
+{id:'sauvegarde',i:'💾',t:'Sauvegarde et export des données',d:'Export résultats, sauvegarde configuration, archivage.',b:'Sauvegarde',
+q:['Sauvegarder les résultats ?','Exporter en CSV ?','Archiver les données ?'],
+body:`<p><strong>Sauvegarde et export :</strong></p><ul>
+<li><strong>Export résultats :</strong> USB (CSV, PDF), connexion LIS (HL7/ASTM), impression directe. Menu <code>Rapports > Export</code>.</li>
+<li><strong>Sauvegarde config :</strong> <code>Système > Sauvegarde > Configuration</code>. Inclut paramètres tests, panels, calibration, utilisateurs.</li>
+<li><strong>Archivage :</strong> Données patients conservées 90 jours par défaut (configurable). Archiver mensuellement sur support externe.</li>
+<li><strong>Rapports :</strong> Rapport quotidien (tests réalisés, CQ), rapport mensuel (statistiques, maintenance), rapport CQ (graphiques, dérives).</li>
+<li><strong>Sécurité :</strong> Export protégé par mot de passe administrateur. Données chiffrées en transit vers le LIS.</li>
+<li><strong>Restauration :</strong> Menu <code>Système > Sauvegarde > Restaurer</code>. Charger le fichier de sauvegarde depuis USB.</li></ul>`},
+
+{id:'securite',i:'🔐',t:'Sécurité et gestion des utilisateurs',d:'Profils, droits d\'accès, verrouillage, audit trail.',b:'Sécurité',
+q:['Créer un utilisateur ?','Droits d\'accès ?','Journal d\'audit ?'],
+body:`<p><strong>Sécurité et utilisateurs :</strong></p><ul>
+<li><strong>Profils :</strong> Administrateur (accès complet), Superviseur (config + validation), Technicien (lancement tests), Visualiseur (lecture seule).</li>
+<li><strong>Authentification :</strong> Mot de passe ou badge RFID (optionnel). Session timeout configurable (5-60 min).</li>
+<li><strong>Droits :</strong> Chaque profil a des permissions sur : paramétrage, calibration, CQ, maintenance, export, gestion utilisateurs.</li>
+<li><strong>Audit trail :</strong> Journal complet des actions (qui, quoi, quand). Inclut modifications paramètres, validations, rejets CQ. Menu <code>Système > Audit</code>.</li>
+<li><strong>Verrouillage :</strong> Verrouiller les paramètres tests après validation. Empêcher modification sans profil admin.</li>
+<li><strong>Conformité :</strong> Respecte les normes ISO 15189 et les bonnes pratiques de laboratoire (BPL).</li></ul>`},
+
+{id:'firmware',i:'🔄',t:'Mise à jour firmware et logiciel',d:'Procédures de mise à jour, versionning, rollback.',b:'Firmware',
+q:['Mettre à jour le firmware ?','Vérifier la version ?','Rollback possible ?'],
+body:`<p><strong>Mise à jour firmware :</strong></p><ul>
+<li><strong>Vérifier version :</strong> Menu <code>Système > À propos > Version firmware</code>. Comparer avec la dernière version sur le portail Mindray.</li>
+<li><strong>Téléchargement :</strong> Depuis le portail support Mindray (avec contrat de maintenance actif). Fichier .bin ou .img sur clé USB.</li>
+<li><strong>Procédure :</strong> Sauvegarder la configuration. Insérer USB. Menu <code>Système > Mise à jour > USB</code>. Confirmer. Attendre 15-30 min. Ne pas éteindre.</li>
+<li><strong>Post-mise à jour :</strong> Vérifier la version. Relancer la calibration complète. Tester tous les panels. Vérifier la connexion LIS.</li>
+<li><strong>Rollback :</strong> Possible dans les 48h suivant la mise à jour. Menu <code>Système > Mise à jour > Restaurer version précédente</code>.</li>
+<li><strong>Recommandation :</strong> Effectuer les mises à jour en dehors des heures d'activité du laboratoire.</li></ul>`}
+];
+
+/* ============================================================
+   DATA: TEST CATALOG (30 tests)
+============================================================ */
+const TESTS=[
+{code:'GLUC',name:'Glucose',cat:'Diabète',meth:'GOD-POD / Hexokinase',ech:'Sérum / Plasma',ref:'0.74 - 1.06 g/L (3.9 - 5.8 mmol/L)',wl:'505'},
+{code:'HBA1C',name:'Hémoglobine glyquée',cat:'Diabète',meth:'Immunoturbidimétrie / HPLC',ech:'Sang total EDTA',ref:'< 6.0% (< 42 mmol/mol)',wl:'415'},
+{code:'FRUCT',name:'Fructosamine',cat:'Diabète',meth:'NBT (Nitroblue Tetrazolium)',ech:'Sérum',ref:'205 - 285 µmol/L',wl:'546'},
+{code:'ALAT',name:'ALAT (TGP)',cat:'Hépatique',meth:'UV cinétique (IFCC)',ech:'Sérum / Plasma',ref:'F: < 34 U/L — H: < 45 U/L',wl:'340'},
+{code:'ASAT',name:'ASAT (TGO)',cat:'Hépatique',meth:'UV cinétique (IFCC)',ech:'Sérum / Plasma',ref:'F: < 31 U/L — H: < 35 U/L',wl:'340'},
+{code:'GGT',name:'Gamma-GT',cat:'Hépatique',meth:'UV cinétique (IFCC)',ech:'Sérum / Plasma',ref:'F: < 38 U/L — H: < 55 U/L',wl:'405'},
+{code:'PAL',name:'Phosphatase alcaline',cat:'Hépatique',meth:'AMP-Buffer (IFCC)',ech:'Sérum / Plasma',ref:'F: 35-105 U/L — H: 40-130 U/L',wl:'405'},
+{code:'BILT',name:'Bilirubine totale',cat:'Hépatique',meth:'Diazotation (Jendrassik-Grof)',ech:'Sérum',ref:'0.1 - 1.2 mg/dL',wl:'546'},
+{code:'BILD',name:'Bilirubine directe',cat:'Hépatique',meth:'Diazotation directe',ech:'Sérum',ref:'< 0.3 mg/dL',wl:'546'},
+{code:'UREE',name:'Urée (BUN)',cat:'Rénal',meth:'UV cinétique (Uréase/GLDH)',ech:'Sérum / Plasma',ref:'0.17 - 0.50 g/L (2.8 - 8.3 mmol/L)',wl:'340'},
+{code:'CREAT',name:'Créatinine',cat:'Rénal',meth:'Jaffé compensé / Enzymatique',ech:'Sérum / Plasma',ref:'F: 0.50 - 0.90 mg/dL — H: 0.70 - 1.20 mg/dL',wl:'546'},
+{code:'ACURI',name:'Acide urique',cat:'Rénal',meth:'Uricase-PAP',ech:'Sérum / Plasma',ref:'F: 2.6 - 6.0 mg/dL — H: 3.5 - 7.2 mg/dL',wl:'546'},
+{code:'CYSTC',name:'Cystatine C',cat:'Rénal',meth:'Immunoturbidimétrie',ech:'Sérum',ref:'0.51 - 0.98 mg/L',wl:'570'},
+{code:'CHOL',name:'Cholestérol total',cat:'Lipides',meth:'CHOD-PAP',ech:'Sérum',ref:'< 2.00 g/L (< 5.18 mmol/L)',wl:'505'},
+{code:'HDL',name:'HDL-Cholestérol',cat:'Lipides',meth:'Homogène direct',ech:'Sérum',ref:'> 0.40 g/L (> 1.04 mmol/L)',wl:'546'},
+{code:'LDL',name:'LDL-Cholestérol',cat:'Lipides',meth:'Homogène direct / Calcul Friedewald',ech:'Sérum',ref:'< 1.30 g/L (< 3.37 mmol/L)',wl:'546'},
+{code:'TG',name:'Triglycérides',cat:'Lipides',meth:'GPO-PAP',ech:'Sérum',ref:'< 1.50 g/L (< 1.70 mmol/L)',wl:'505'},
+{code:'APOA1',name:'Apolipoprotéine A1',cat:'Lipides',meth:'Immunoturbidimétrie',ech:'Sérum',ref:'1.20 - 1.60 g/L',wl:'340'},
+{code:'APOB',name:'Apolipoprotéine B',cat:'Lipides',meth:'Immunoturbidimétrie',ech:'Sérum',ref:'0.60 - 1.20 g/L',wl:'340'},
+{code:'TP',name:'Protéines totales',cat:'Protéines',meth:'Biurét',ech:'Sérum',ref:'60 - 80 g/L',wl:'546'},
+{code:'ALB',name:'Albumine',cat:'Protéines',meth:'BCG (Bleu de Crésyl Bromocrésol)',ech:'Sérum',ref:'35 - 52 g/L',wl:'630'},
+{code:'CRP',name:'CRP (Protéine C-réactive)',cat:'Inflammation',meth:'Immunoturbidimétrie',ech:'Sérum / Plasma',ref:'< 5 mg/L',wl:'570'},
+{code:'CRPUS',name:'CRP ultra-sensible',cat:'Inflammation',meth:'Immunoturbidimétrie haute sensibilité',ech:'Sérum',ref:'< 3 mg/L (risque CV : < 1 / 1-3 / > 3)',wl:'570'},
+{code:'ASLO',name:'Antistreptolysine O',cat:'Inflammation',meth:'Immunoturbidimétrie',ech:'Sérum',ref:'< 200 UI/mL',wl:'570'},
+{code:'RF',name:'Facteur rhumatoïde',cat:'Inflammation',meth:'Immunoturbidimétrie',ech:'Sérum',ref:'< 14 UI/mL',wl:'570'},
+{code:'CA',name:'Calcium total',cat:'Ionogramme',meth:'Arsenazo III',ech:'Sérum',ref:'8.5 - 10.5 mg/dL (2.12 - 2.62 mmol/L)',wl:'660'},
+{code:'PHOS',name:'Phosphore inorganique',cat:'Ionogramme',meth:'Phosphomolybdate UV',ech:'Sérum',ref:'2.5 - 4.5 mg/dL (0.81 - 1.45 mmol/L)',wl:'340'},
+{code:'MG',name:'Magnésium',cat:'Ionogramme',meth:'Xylidyl bleu',ech:'Sérum',ref:'1.7 - 2.2 mg/dL (0.70 - 0.91 mmol/L)',wl:'505'},
+{code:'FE',name:'Fer sérique',cat:'Ionogramme',meth:'Ferrozine',ech:'Sérum',ref:'F: 60-160 µg/dL — H: 80-180 µg/dL',wl:'570'},
+{code:'AMYL',name:'Amylase',cat:'Pancréas',meth:'CNPG3 (EPS)',ech:'Sérum / Urine',ref:'30 - 110 U/L',wl:'405'},
+{code:'LIP',name:'Lipase',cat:'Pancréas',meth:'Colorimétrique (1,2-diglycéride)',ech:'Sérum',ref:'13 - 60 U/L',wl:'570'},
+{code:'LDH',name:'Lactate déshydrogénase',cat:'Autre',meth:'UV cinétique (IFCC)',ech:'Sérum',ref:'120 - 246 U/L',wl:'340'},
+{code:'CK',name:'Créatine kinase',cat:'Autre',meth:'UV cinétique (IFCC)',ech:'Sérum',ref:'F: 26-192 U/L — H: 38-174 U/L',wl:'340'}
+];
+
+/* ============================================================
+   DATA: ERROR CODES (16)
+============================================================ */
+const ERRORS=[
+{code:'E001',title:'Erreur sonde échantillon',sev:'high',desc:'La sonde d\'échantillon ne parvient pas à effectuer son mouvement ou la détection de niveau échoue.',fix:'<strong>Solution :</strong> 1) Vérifier obstruction (fil de débouchage). 2) Contrôler capteur de niveau. 3) Vérifier moteur pas à pas. 4) Nettoyer la sonde avec solution enzymatique. 5) Si persistant : remplacer la sonde.'},
+{code:'E002',title:'Niveau réactif insuffisant',sev:'med',desc:'Le capteur de niveau ne détecte pas assez de réactif pour le test demandé.',fix:'<strong>Solution :</strong> 1) Recharger le réactif. 2) Vérifier sonde de détection niveau dans le réactif. 3) Recalibrer le capteur de niveau. 4) Vérifier la date de péremption du réactif.'},
+{code:'E003',title:'Obstruction sonde réactif',sev:'high',desc:'La sonde de prélèvement de réactif est obstruée ou le mouvement est bloqué.',fix:'<strong>Solution :</strong> 1) Rinçage forcé : <code>Maintenance > Rinçage forcé</code>. 2) Nettoyer manuellement avec solution concentrée. 3) Vérifier l\'alignement de la sonde. 4) Remplacer si obstruction persistante.'},
+{code:'E004',title:'Erreur photomètre',sev:'high',desc:'L\'intensité de la lampe est insuffisante ou les valeurs de référence sont hors spécifications.',fix:'<strong>Solution :</strong> 1) Vérifier l\'intensité lampe. 2) Test de blanc de cuve. 3) Remplacer la lampe si > 750h ou absorbance hors specs. 4) Nettoyer les optiques. 5) Vérifier la fibre optique.'},
+{code:'E005',title:'Température cuve hors plage',sev:'high',desc:'La température de la cuve de réaction est hors de la plage 37°C ± 0.3°C.',fix:'<strong>Solution :</strong> 1) Vérifier le système Peltier. 2) Nettoyer dissipateurs thermiques. 3) Vérifier ventilation (pas d\'obstruction). 4) Contrôler le capteur de température. 5) Remplacer le module Peltier si défaillant.'},
+{code:'E006',title:'Erreur bras pipeteur',sev:'high',desc:'Le bras pipeteur ne parvient pas à atteindre sa position cible.',fix:'<strong>Solution :</strong> 1) Vérifier courroies de transmission. 2) Lubrifier rails. 3) Vérifier capteurs fin de course. 4) Contrôler le moteur pas à pas. 5) Redémarrer l\'automate.'},
+{code:'E010',title:'Erreur communication LIS',sev:'med',desc:'La communication avec le système d\'information de laboratoire est interrompue.',fix:'<strong>Solution :</strong> 1) Vérifier câble réseau/RS232. 2) Contrôler paramètres (baud, IP, port). 3) Redémarrer le module comm. 4) Vérifier que le serveur LIS est actif. 5) Tester avec le bouton Test.'},
+{code:'E012',title:'Timeout communication',sev:'low',desc:'Le serveur LIS ne répond pas dans le délai imparti (timeout).',fix:'<strong>Solution :</strong> 1) Augmenter le timeout (30→60s). 2) Vérifier la charge du serveur LIS. 3) Contrôler le réseau (ping). 4) Redémarrer les deux systèmes.'},
+{code:'E015',title:'Erreur cuve de réaction',sev:'high',desc:'Anomalie détectée dans la cuve de réaction (contamination, fuite, obstruction circuit).',fix:'<strong>Solution :</strong> 1) Nettoyer la cuve (détergent Mindray). 2) Vérifier circuit de circulation eau. 3) Inspecter visuellement la cuve. 4) Remplacer si endommagée. 5) Vérifier les joints.'},
+{code:'E018',title:'Erreur drainage',sev:'med',desc:'Le système de drainage ne parvient pas à évacuer les liquides de la cuve.',fix:'<strong>Solution :</strong> 1) Vérifier que le drain n\'est pas bouché. 2) Contrôler le siphon. 3) Vérifier la pompe de drainage. 4) Nettoyer les tuyaux. 5) Vérifier la hauteur du drain (< 1m).'},
+{code:'E020',title:'Erreur liquide de rinçage',sev:'low',desc:'Le niveau de liquide de rinçage est trop bas ou le système de distribution est défaillant.',fix:'<strong>Solution :</strong> 1) Remplir le réservoir de rinçage. 2) Vérifier les tuyaux d\'arrivée. 3) Contrôler la pompe de distribution. 4) Purger les bulles d\'air du circuit.'},
+{code:'E025',title:'Erreur module ISE',sev:'high',desc:'Le module ISE (électrolytes) présente une défaillance.',fix:'<strong>Solution :</strong> 1) Vérifier les solutions ISE (référence, rinçage). 2) Nettoyer les électrodes. 3) Recalibrer le module ISE. 4) Remplacer les électrodes si > 12 mois. 5) Vérifier les connexions.'},
+{code:'E028',title:'Électrode ISE défaillante',sev:'high',desc:'Une ou plusieurs électrodes ISE ne répondent plus aux critères de performance.',fix:'<strong>Solution :</strong> 1) Identifier l\'électrode concernée (Na, K, Cl). 2) Nettoyer avec solution de nettoyage ISE. 3) Recalibrer. 4) Si persistant : remplacer l\'électrode. 5) Vérifier le mV de référence.'},
+{code:'E050',title:'Erreur mémoire / données',sev:'med',desc:'Erreur de lecture/écriture dans la mémoire de l\'automate.',fix:'<strong>Solution :</strong> 1) Sauvegarder les données immédiatement. 2) Redémarrer l\'automate. 3) Si récurrent : contacter le support Mindray (remplacement carte mémoire possible). 4) Vérifier l\'alimentation électrique.'},
+{code:'E075',title:'Erreur inititialisation',sev:'high',desc:'L\'automate ne parvient pas à terminer la séquence d\'initialisation au démarrage.',fix:'<strong>Solution :</strong> 1) Éteindre et rallumer après 30s. 2) Vérifier tous les raccordements. 3) Inspecter les bras pipeteurs (pas de blocage). 4) Vérifier l\'alimentation (UPS). 5) Si persistant : réinstaller le firmware.'},
+{code:'E099',title:'Erreur système critique',sev:'high',desc:'Erreur système interne non classifiée. Potentiellement liée au matériel ou au firmware.',fix:'<strong>Solution :</strong> 1) Noter le code et le contexte. 2) Redémarrer l\'automate. 3) Si récurrent : contacter le support Mindray avec le log d\'erreur. 4) Sauvegarder les données avant intervention technique.'}
+];
+
+/* ============================================================
+   DATA: MAINTENANCE SCHEDULE
+============================================================ */
+const MAINT=[
+{freq:'daily',label:'Quotidienne',items:['Vérifier niveaux réactifs et liquide de rinçage','Nettoyer sondes échantillon et réactif (solution enzymatique)','Contrôler la poubelle de déchets','Exécuter le programme de nettoyage automatique','Vérifier la température du plateau réfrigéré (2-12°C)','Contrôler les résultats du CQ du jour'],time:'~15 min'},
+{freq:'weekly',label:'Hebdomadaire',items:['Nettoyer la cuve de réaction (détergent Mindray 018-005080-00)','Vérifier les tuyaux d\'eau et de drainage (fuites)','Nettoyer le plateau échantillon et les supports de tubes','Vérifier les niveaux de calibrateurs et contrôles','Tester la communication LIS (envoi/réception)','Nettoyer l\'extérieur de l\'automate (poussière)'],time:'~30 min'},
+{freq:'monthly',label:'Mensuelle',items:['Vérifier l\'intensité de la lampe photomètre (remplacer si > 750h)','Contrôler les courroies de transmission et vis de translation','Vérifier les capteurs de niveau (réactifs, échantillons)','Nettoyer les filtres à air','Mettre à jour le firmware si disponible','Archiver les données CQ et résultats du mois'],time:'~1h'},
+{freq:'quarterly',label:'Trimestrielle',items:['Lubrification des rails de translation','Vérification complète des systèmes pneumatiques','Nettoyage profond des sondes (ultrasons si disponible)','Vérification métrologique partielle (contrôles de référence)','Inspection des joints toriques (pistons seringue)','Contrôler la tension des courroies et remplacer si nécessaire'],time:'~2h'},
+{freq:'annual',label:'Annuelle',items:['Remplacement préventif de la lampe halogène','Contrôle technique complet par service Mindray','Vérification métrologique complète (matériel de référence traçable)','Remplacement des joints toriques des pistons','Remplacement du filtre à air','Remplacement du liquide de rinçage (vidange complète)','Mise à jour majeure du firmware','Archivage annuel des données et rapports'],time:'~4h'}
+];
+
+/* ============================================================
+   DATA: COMPARISON TABLE
+============================================================ */
+const COMPARE=[
+['Débit max','200 tests/heure','240 tests/heure'],
+['Débit avec ISE','400 tests/heure','480 tests/heure'],
+['Positions réactifs','R1 + R2','R1 + R2 + R3'],
+['Positions échantillons','80 positions (racks)','100 positions (racks)'],
+['Réfrigération réactifs','2-12°C','2-12°C (améliorée)'],
+['Capacité cuve réaction','120 cuvettes','144 cuvettes'],
+['Longueurs d\'onde','8 (340-660 nm)','8 (340-660 nm)'],
+['Module ISE','Optionnel','Intégré (option)'],
+['Volume min échantillon','100 µL (50 µL micro)','100 µL (50 µL micro)'],
+['Interface communication','RS232, Ethernet','RS232, Ethernet, USB'],
+['Dimensions (L×P×H)','850 × 620 × 530 mm','920 × 650 × 550 mm'],
+['Poids','~85 kg','~95 kg'],
+['Alimentation','220V / 50Hz / 1500VA','220V / 50Hz / 1800VA'],
+['Code-barres','1D (standard)','1D + 2D (standard)'],
+['Mode STAT','Oui','Oui (amélioré)'],
+['Système d\'exploitation','Linux embarqué','Linux embarqué (v2+)'],
+['Connectivité LIS','HL7 v2.x, ASTM','HL7 v2.x, ASTM, POCT1-A'],
+['Prix indicatif','~25 000 - 35 000 €','~30 000 - 42 000 €']
+];
+
+/* ============================================================
+   DATA: PARTS
+============================================================ */
+const PARTS=[
+['Lampe halogène','018-005010-00','BS 200 / BS 240','~750 heures','Remplacement préventif annuel recommandé'],
+['Sonde échantillon','018-005020-00','BS 200 / BS 240','12-18 mois','Remplacer si obstruction persistante ou débit irrégulier'],
+['Sonde réactif R1','018-005030-00','BS 200 / BS 240','12-18 mois','Vérifier l\'alignement après remplacement'],
+['Sonde réactif R2','018-005031-00','BS 200 / BS 240','12-18 mois','Même procédure que R1'],
+['Sonde réactif R3','018-005032-00','BS 240 uniquement','12-18 mois','Spécifique au BS 240'],
+['Joint torique piston','018-006010-00','BS 200 / BS 240','6 mois','Kit de 10 joints. Remplacer si fuite détectée'],
+['Courroie bras X','018-006020-00','BS 200 / BS 240','12-24 mois','Vérifier tension tous les 3 mois'],
+['Courroie bras Y','018-006021-00','BS 200 / BS 240','12-24 mois','Vérifier tension tous les 3 mois'],
+['Filtre à air','018-006030-00','BS 200 / BS 240','6 mois','Nettoyer mensuellement, remplacer semestriellement'],
+['Cuve de réaction','018-005080-10','BS 200','12 mois','Remplacer si rayures ou opacité'],
+['Cuve de réaction','018-005080-20','BS 240','12 mois','Remplacer si rayures ou opacité'],
+['Détergent cuve','018-005080-00','BS 200 / BS 240','—','Solution de nettoyage cuve officielle Mindray'],
+['Solution de nettoyage sondes','018-005090-00','BS 200 / BS 240','—','Solution enzymatique pour nettoyage quotidien des sondes'],
+['Liquide de rinçage','018-005070-00','BS 200 / BS 240','—','Solution de rinçage officielle Mindray (bidon 5L)'],
+['Électrode Na+','018-007010-00','BS 200/240 ISE','6-12 mois','Remplacer si mV de référence hors specs'],
+['Électrode K+','018-007011-00','BS 200/240 ISE','6-12 mois','Remplacer si mV de référence hors specs'],
+['Électrode Cl-','018-007012-00','BS 200/240 ISE','6-12 mois','Remplacer si mV de référence hors specs'],
+['Électrode référence','018-007013-00','BS 200/240 ISE','6-12 mois','Remplacer en même temps que les électrodes sélectives'],
+['Solution ISE référence','018-007020-00','BS 200/240 ISE','—','Solution de calibration ISE niveau bas et haut'],
+['Pompe péristaltique','018-006040-00','BS 200 / BS 240','18-24 mois','Remplacer si bruit anormal ou débit irrégulier']
+];
+
+/* ============================================================
+   DATA: GLOSSARY
+============================================================ */
+const GLOSS=[
+{t:'Absorbance (A)',d:'Mesure de la quantité de lumière absorbée par une solution à une longueur d\'onde donnée. Base de la mesure photométrique.'},
+{t:'ALAT / TGP',d:'Alanine aminotransférase. Enzyme hépatique, marqueur de cytolyse hépatique.'},
+{t:'ASAT / TGO',d:'Aspartate aminotransférase. Enzyme présente dans le foie, le cœur et les muscles.'},
+{t:'ASTM E1394',d:'Standard de communication pour les automates de laboratoire. Format de messages pour l\'échange de données patient/résultats.'},
+{t:'Calibration',d:'Processus d\'étalonnage de l\'automate en utilisant des solutions de concentration connue pour établir la relation entre absorbance et concentration.'},
+{t:'CHOD-PAP',d:'Méthode enzymatique pour le dosage du cholestérol total (Cholestérol Oxydase - Peroxydase).'},
+{t:'CQ (Contrôle Qualité)',d:'Processus de vérification quotidienne de la précision et exactitude des analyses à l\'aide de sérums de contrôle.'},
+{t:'Endpoint',d:'Mode de mesure où l\'absorbance est lue après que la réaction ait atteint son terme (réaction complète).'},
+{t:'GOD-POD',d:'Glucose Oxydase - Peroxydase. Méthode enzymatique classique pour le dosage du glucose.'},
+{t:'HL7 v2.x',d:'Health Level Seven. Protocole de communication standard pour les systèmes d\'information de santé.'},
+{t:'ISE',d:'Ion-Selective Electrode. Électrode sélective d\'ions pour la mesure potentiométrique des électrolytes (Na+, K+, Cl-).'},
+{t:'Jaffé',d:'Méthode colorimétrique pour le dosage de la créatinine basée sur la réaction avec l\'acide picrique en milieu alcalin.'},
+{t:'Levey-Jennings',d:'Graphique de contrôle qualité montrant l\'évolution des valeurs de contrôle dans le temps, avec limites à ±1, ±2 et ±3 écarts-types.'},
+{t:'LIS',d:'Laboratory Information System. Système d\'information de laboratoire qui gère les demandes, résultats et archivage.'},
+{t:'Photomètre',d:'Composant optique de l\'automate qui mesure l\'absorbance de la lumière à travers les cuvettes de réaction.'},
+{t:'PWM',d:'Pulse Width Modulation. Utilisé pour le contrôle de la lampe halogène et la régulation de l\'intensité lumineuse.'},
+{t:'Réactif R1/R2/R3',d:'Première, deuxième et troisième solution réactive ajoutée à l\'échantillon. R1 est toujours présent, R2 et R3 selon la méthode.'},
+{t:'Westgard',d:'Ensemble de règles statistiques pour l\'interprétation des résultats de contrôle qualité (1-2s, 1-3s, 2-2s, R-4s, 4-1s, 10x).'},
+{t:'λ (Lambda)',d:'Symbole de la longueur d\'onde, exprimée en nanomètres (nm). Chaque test utilise une ou deux longueurs d\'onde spécifiques.'},
+{t:'µL (Microlitre)',d:'Unité de volume = 10⁻⁶ litre = 0.001 mL. Unité standard pour les volumes d\'échantillon et de réactif.'}
+];
+
+/* ============================================================
+   DATA: FAQ
+============================================================ */
+const FAQ=[
+{q:'Comment démarrer le BS 200 après une coupure de courant prolongée ?',a:'Allumer l\'automate, attendre la fin de l\'initialisation automatique (~3 min). Vérifier la température de la cuve (37°C). Exécuter un test de blanc de cuve. Lancer un contrôle qualité. Si tout est conforme, reprendre les analyses. Vérifier la date/heure dans <code>Système > Date/Heure</code>.'},
+{q:'Pourquoi mes résultats de créatinine sont-ils trop élevés ?',a:'Vérifiez la méthode utilisée : Jaffé (sensible aux interférences : bilirubine, cétones, glucose élevé) vs Enzymatique (plus spécifique). Vérifiez l\'hémolyse de l\'échantillon (interférent). Contrôlez la calibration et le CQ. Vérifiez la dilution automatique.'},
+{q:'Comment interpréter un CQ qui échoue en 1-2s ?',a:'La règle 1-2s est une règle d\'ALERTE, pas de rejet. Un résultat dépasse ±2 écarts-types. Vérifiez le graphique de Levey-Jennings : si c\'est un événement isolé, surveillez sans rejeter. Si répété, enquêtez (nouveau lot réactif ? calibration récente ? dérive ?).'},
+{q:'Mon automate détecte une hémolyse, que faire ?',a:'L\'indice H (hémolyse) est automatiquement calculé. Si H > seuil : prélever un nouveau tube en évitant la centrifugation trop rapide, la succion vigoureuse ou le gel prolongé. Informez le prescripteur du résultat potentiellement faussé (K+, LDH, AST, Fe surestimés).'},
+{q:'Comment optimiser la vitesse d\'analyse sur le BS 240 ?',a:'1) Regrouper les tests par panel pour minimiser les changements de réactifs. 2) Activer le mode ISE en continu. 3) Utiliser la priorité STAT pour les urgences. 4) Précharger les échantillons en racks. 5) Programmer les panels les plus demandés en premier.'},
+{q:'Quand dois-je recalibrer un test ?',a:'Recalibrer : après changement de lot de réactif, après changement de lot de calibrateur, après remplacement de la lampe, si le CQ échoue de manière répétée, après une maintenance importante, ou selon la fréquence recommandée par le fabricant du réactif.'},
+{q:'Comment vérifier si ma lampe est encore bonne ?',a:'Menu <code>Maintenance > Photomètre > Test intensité lampe</code>. Les valeurs doivent être > 80% de la valeur nominale pour chaque longueur d\'onde. Si < 80% ou si le temps de fonctionnement dépasse 750h, remplacer la lampe.'},
+{q:'Puis-je utiliser des réactifs d\'un autre fabricant ?',a:'Oui, les automates BS 200/240 acceptent les réactifs ouverts (open channel). Vous devez configurer les paramètres manuellement (λ, volumes, temps, facteur). Vérifiez la validation du réactif avec l\'automate. Les performances ne sont pas garanties par Mindray.'},
+{q:'Comment sauvegarder mes données avant une maintenance ?',a:'<code>Système > Sauvegarde > Export USB</code>. Sélectionner : résultats patients, configuration, calibration, CQ, utilisateurs. Le fichier est chiffré. Restauration possible via <code>Système > Sauvegarde > Import USB</code>.'},
+{q:'Quelle est la différence entre mode direct et indirect pour les ISE ?',a:'<strong>Direct :</strong> L\'échantillon est mesuré sans dilution. Plus rapide, meilleur pour les valeurs extrêmes et les urgences. <strong>Indirect :</strong> L\'échantillon est dilué avant mesure. Corrige les effets de matrice (protéines, lipides). Recommandé pour la routine. Les valeurs peuvent différer de 2-5%.'}
+];
+
+/* ============================================================
+   STATE & DOM
+============================================================ */
+const S={status:'IDLE',session:null,stream:null,acIn:null,acOut:null,nextT:0,sources:new Set(),frameIv:null,curIn:'',curOut:'',trans:[],reagents:[],protocol:null,key:localStorage.getItem('gemini_api_key'),activeF:null};
+
+const $=id=>document.getElementById(id);
+const el={stDot:$('stDot'),stTxt:$('stTxt'),stMsg:$('stMsg'),vid:$('vid'),cvs:$('cvs'),camFrame:$('camFrame'),camOv:$('camOv'),vizC:$('vizC'),trBody:$('trBody'),toolsBar:$('toolsBar'),cBtn:$('cBtn'),cLbl:$('cLbl'),apiKeyModal:$('apiKeyModal'),apiKeyIn:$('apiKeyIn'),copyAll:$('copyAll'),delAll:$('delAll'),toast:$('toast'),funcsGrid:$('funcsGrid'),detailPanel:$('detailPanel'),detTitle:$('detTitle'),detBody:$('detBody'),detQs:$('detQs'),detClose:$('detClose'),txtIn:$('txtIn'),sndBtn:$('sndBtn'),ctxBadge:$('ctxBadge'),ctxTxt:$('ctxTxt'),ctxX:$('ctxX'),testSearch:$('testSearch'),testTbody:$('testTbody'),testFilters:$('testFilters'),errGrid:$('errGrid'),errSearch:$('errSearch'),maintGrid:$('maintGrid'),cmpBody:$('cmpBody'),partsBody:$('partsBody'),glossGrid:$('glossGrid'),faqList:$('faqList')};
+
+/* ============================================================
+   TOAST
+============================================================ */
+let ttT;
+function toast(m,e=false){clearTimeout(ttT);el.toast.textContent=m;el.toast.className='toast'+(e?' err':'');requestAnimationFrame(()=>el.toast.classList.add('show'));ttT=setTimeout(()=>el.toast.classList.remove('show'),2500);}
+
+/* ============================================================
+   TABS
+============================================================ */
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    $('tab-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============================================================
+   FUNCTIONALITIES GRID
+============================================================ */
+function renderFuncs(){
+  el.funcsGrid.innerHTML=FUNCS.map(f=>`<div class="fcard${S.activeF===f.id?' open':''}" data-fid="${f.id}"><span class="fb">${f.b}</span><span class="fi">${f.i}</span><div class="ft">${f.t}</div><div class="fd">${f.d}</div></div>`).join('');
+  el.funcsGrid.querySelectorAll('.fcard').forEach(c=>c.addEventListener('click',()=>toggleDetail(c.dataset.fid)));
+}
+
+function toggleDetail(fid){
+  if(S.activeF===fid){S.activeF=null;el.detailPanel.classList.remove('show');renderFuncs();return;}
+  S.activeF=fid;const f=FUNCS.find(x=>x.id===fid);if(!f)return;
+  el.detTitle.textContent=f.i+' '+f.t;
+  el.detBody.innerHTML=f.body;
+  el.detQs.innerHTML=f.q.map(q=>`<button class="dqb" data-q="${q}">${q}</button>`).join('');
+  el.detailPanel.classList.add('show');renderFuncs();
+  el.detQs.querySelectorAll('.dqb').forEach(b=>b.addEventListener('click',()=>{
+    el.txtIn.value=b.dataset.q;el.ctxTxt.textContent=f.t;el.ctxBadge.classList.add('show');
+    el.txtIn.focus();updSnd();autoH();
+    document.querySelector('.nav-tab[data-tab="assistant"]').click();
+  }));
+}
+
+el.detClose.addEventListener('click',()=>{S.activeF=null;el.detailPanel.classList.remove('show');renderFuncs();});
+el.ctxX.addEventListener('click',()=>{el.ctxBadge.classList.remove('show');S.activeF=null;renderFuncs();});
+
+/* ============================================================
+   TEST CATALOG
+============================================================ */
+const CATS=['Tous','Hépatique','Rénal','Lipides','Diabète','Protéines','Inflammation','Ionogramme','Pancréas','Autre'];
+const CATCLS={'Hépatique':'cat-hep','Rénal':'cat-ren','Lipides':'cat-lip','Diabète':'cat-dia','Inflammation':'cat-inf','Ionogramme':'cat-ion','Protéines':'cat-prot','Pancréas':'cat-ren','Autre':'cat-auto'};
+let activeCat='Tous';
+
+function renderTestFilters(){
+  el.testFilters.innerHTML=CATS.map(c=>`<button class="tfbtn${c===activeCat?' active':''}" data-cat="${c}">${c}</button>`).join('');
+  el.testFilters.querySelectorAll('.tfbtn').forEach(b=>b.addEventListener('click',()=>{activeCat=b.dataset.cat;renderTestFilters();renderTests();}));
+}
+
+function renderTests(){
+  const q=el.testSearch.value.toLowerCase();
+  const filtered=TESTS.filter(t=>{
+    if(activeCat!=='Tous'&&t.cat!==activeCat)return false;
+    if(q&&!t.code.toLowerCase().includes(q)&&!t.name.toLowerCase().includes(q)&&!t.cat.toLowerCase().includes(q)&&!t.meth.toLowerCase().includes(q))return false;
+    return true;
+  });
+  el.testTbody.innerHTML=filtered.map(t=>`<tr><td><code style="color:var(--accent-cyan);font-family:'JetBrains Mono',monospace;font-size:0.75rem;font-weight:600;">${t.code}</code></td><td><strong>${t.name}</strong></td><td><span class="cat-badge ${CATCLS[t.cat]||'cat-auto'}">${t.cat}</span></td><td style="font-size:0.72rem;color:var(--text-secondary);">${t.meth}</td><td style="font-size:0.72rem;">${t.ech}</td><td style="font-size:0.72rem;color:var(--accent-green);">${t.ref}</td><td style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--accent-orange);">${t.wl}</td></tr>`).join('');
+}
+
+el.testSearch.addEventListener('input',renderTests);
+
+/* ============================================================
+   ERROR CODES
+============================================================ */
+function renderErrors(){
+  const q=el.errSearch.value.toLowerCase();
+  const filtered=ERRORS.filter(e=>!q||e.code.toLowerCase().includes(q)||e.title.toLowerCase().includes(q)||e.desc.toLowerCase().includes(q)||e.fix.toLowerCase().includes(q));
+  el.errGrid.innerHTML=filtered.map(e=>{
+    const cls=e.sev==='high'?'sev-high':e.sev==='med'?'sev-med':'sev-low';
+    const lbl=e.sev==='high'?'Critique':e.sev==='med'?'Moyenne':'Info';
+    return `<div class="err-card"><div class="err-head"><span class="err-code">${e.code}</span><span class="err-sev ${cls}">${lbl}</span></div><div class="err-title">${e.title}</div><div class="err-desc">${e.desc}</div><div class="err-fix">${e.fix}</div></div>`;
+  }).join('');
+}
+
+el.errSearch.addEventListener('input',renderErrors);
+
+/* ============================================================
+   MAINTENANCE
+============================================================ */
+function renderMaint(){
+  el.maintGrid.innerHTML=MAINT.map(m=>{
+    const cls={daily:'freq-daily',weekly:'freq-weekly',monthly:'freq-monthly',quarterly:'freq-quarterly',annual:'freq-annual'}[m.freq];
+    return `<div class="maint-card"><span class="maint-freq ${cls}">${m.label}</span><ul class="maint-steps">${m.items.map(i=>`<li>${i}</li>`).join('')}</ul><div class="maint-time">⏱ Durée estimée : ${m.time}</div></div>`;
+  }).join('');
+}
+
+/* ============================================================
+   COMPARISON TABLE
+============================================================ */
+function renderCompare(){
+  el.cmpBody.innerHTML=COMPARE.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+
+/* ============================================================
+   PARTS TABLE
+============================================================ */
+function renderParts(){
+  el.partsBody.innerHTML=PARTS.map(p=>`<tr><td><strong>${p[0]}</strong></td><td><code style="color:var(--accent-cyan);font-family:'JetBrains Mono',monospace;font-size:0.72rem;">${p[1]}</code></td><td style="font-size:0.72rem;">${p[2]}</td><td style="font-size:0.72rem;color:var(--accent-orange);">${p[3]}</td><td style="font-size:0.72rem;color:var(--text-muted);">${p[4]}</td></tr>`).join('');
+}
+
+/* ============================================================
+   GLOSSARY
+============================================================ */
+function renderGloss(){
+  el.glossGrid.innerHTML=GLOSS.map(g=>`<div class="gloss-item"><div class="gloss-term">${g.t}</div><div class="gloss-def">${g.d}</div></div>`).join('');
+}
+
+/* ============================================================
+   FAQ
+============================================================ */
+function renderFaq(){
+  el.faqList.innerHTML=FAQ.map((f,i)=>`<div class="faq-item"><div class="faq-q" data-i="${i}"><span>${f.q}</span><span class="arrow">▼</span></div><div class="faq-a" data-i="${i}">${f.a}</div></div>`).join('');
+  el.faqList.querySelectorAll('.faq-q').forEach(q=>q.addEventListener('click',()=>{
+    const i=q.dataset.i;
+    const a=el.faqList.querySelector(`.faq-a[data-i="${i}"]`);
+    q.classList.toggle('open');a.classList.toggle('show');
+  }));
+}
+
+/* ============================================================
+   COPY/DELETE
+============================================================ */
+function fmtExport(){
+  if(!S.trans.length)return '';
+  const l=['=== Expert Mindray BS 200/240 ===',`Date: ${new Date().toLocaleString('fr-FR')}`,''];
+  S.trans.forEach(e=>{l.push(`${e.role==='user'?'👤 Opérateur':'🔬 Expert'}:`);l.push(e.text);l.push('');});
+  return l.join('\n');
+}
+
+el.copyAll.addEventListener('click',async()=>{
+  if(!S.trans.length){toast('Aucune conversation',true);return;}
+  try{await navigator.clipboard.writeText(fmtExport());el.copyAll.classList.add('ok');el.copyAll.innerHTML='<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Copié!';toast('Copié');setTimeout(()=>{el.copyAll.classList.remove('ok');el.copyAll.innerHTML='<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg> Copier';},2000);}
+  catch{toast('Erreur copie',true);}
+});
+
+el.delAll.addEventListener('click',()=>{
+  if(!S.trans.length){toast('Aucune conversation',true);return;}
+  S.trans=[];S.curIn='';S.curOut='';renderTr();toast('Supprimé');
+});
+
+/* ============================================================
+   AUDIO UTILS
+============================================================ */
+function enc(b){let s='';for(let i=0;i<b.byteLength;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function dec(b64){const s=atob(b64),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
+async function decAud(d,c,sr,ch){const i=new Int16Array(d.buffer),fc=i.length/ch,buf=c.createBuffer(ch,fc,sr);for(let ch2=0;ch2<ch;ch2++){const cd=buf.getChannelData(ch2);for(let j=0;j<fc;j++)cd[j]=i[j*ch+ch2]/32768.0;}return buf;}
+function pcmB(d){const i=new Int16Array(d.length);for(let j=0;j<d.length;j++)i[j]=Math.max(-1,Math.min(1,d[j]))*32767;return{data:enc(new Uint8Array(i.buffer)),mimeType:'audio/pcm;rate=16000'};}
+function b64B(b){return new Promise((r,j)=>{const fr=new FileReader();fr.onloadend=()=>r(fr.result.split(',')[1]);fr.onerror=j;fr.readAsDataURL(b);});}
+
+/* ============================================================
+   UI UPDATES
+============================================================ */
+function updSt(s){
+  S.status=s;el.stTxt.textContent=s;el.stDot.classList.toggle('on',s!=='IDLE');
+  el.stMsg.className='st-msg '+s.toLowerCase();
+  el.stMsg.textContent={'IDLE':'','CONNECTING':'Connexion...','LISTENING':'Je vous écoute...','SPEAKING':'L\'expert répond...','ERROR':'Erreur'}[s]||'';
+  el.camFrame.classList.toggle('on',s!=='IDLE');el.camOv.style.display=s==='IDLE'?'flex':'none';
+  el.vizC.className='viz-c';if(s==='SPEAKING')el.vizC.classList.add('spk');if(s==='LISTENING')el.vizC.classList.add('lst');
+}
+
+function updTools(){
+  const h=[];
+  S.reagents.forEach(d=>h.push(`<div class="tchip rg"><span>🧪</span><span>${d.name}</span><span style="color:var(--text-secondary)">(${d.type})</span><span class="cx" onclick="removeRg('${d.id}')">✕</span></div>`));
+  if(S.protocol)h.push(`<div class="tchip pr"><span>📋</span><span>${S.protocol.name}</span><span class="cx" onclick="removePr()">✕</span></div>`);
+  el.toolsBar.innerHTML=h.join('');
+}
+
+function renderTr(){
+  const b=el.trBody;
+  if(!S.trans.length){
+    b.innerHTML=`<div class="tr-empty">La transcription apparaîtra ici...</div><div class="cap-card"><h3>🔬 Expert Mindray BS 200 / BS 240</h3><p style="color:var(--text-secondary);font-size:0.72rem;">Je peux vous aider avec :</p><ul><li>Installation et mise en service</li><li>Configuration des paramètres d'analyse</li><li>Gestion des réactifs et calibrateurs</li><li>Maintenance préventive et curative</li><li>Codes d'erreur et dépannage</li><li>Programmation des panels de tests</li><li>Contrôle qualité (CQ) et validation</li><li>Connexion au LIS (HL7/ASTM)</li><li>Nettoyage cuve de réaction</li><li>Remplacement lampes et pièces</li><li>Mode ISE (Na+, K+, Cl-)</li><li>Sauvegarde et export de données</li></ul></div>`;
+    return;
+  }
+  b.innerHTML=S.trans.map(e=>`<div class="msg ${e.role}"><div class="msg-role">${e.role==='user'?'Opérateur':'Expert Mindray'}</div><div class="msg-b">${e.text}<button class="bcopy" onclick="copyM(this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></button></div></div>`).join('');
+  b.scrollTop=b.scrollHeight;
+}
+
+window.copyM=async(btn)=>{const t=btn.parentElement.textContent.trim().replace(/Copier$/,'').trim();try{await navigator.clipboard.writeText(t);}catch{}toast('Copié');};
+
+/* ============================================================
+   TEXT INPUT
+============================================================ */
+function autoH(){el.txtIn.style.height='auto';el.txtIn.style.height=Math.min(el.txtIn.scrollHeight,90)+'px';}
+function updSnd(){el.sndBtn.disabled=!el.txtIn.value.trim();}
+
+el.txtIn.addEventListener('input',()=>{updSnd();autoH();});
+el.txtIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(el.txtIn.value.trim())sendTxt();}});
+el.sndBtn.addEventListener('click',()=>{if(el.txtIn.value.trim())sendTxt();});
+
+function sendTxt(){
+  const t=el.txtIn.value.trim();if(!t)return;
+  S.trans.push({id:Math.random().toString(36).substr(2,9),role:'user',text:t,ts:Date.now()});
+  renderTr();el.txtIn.value='';autoH();updSnd();
+  if(S.session){S.session.sendClientContent({turns:[{role:'user',parts:[{text:t}]}]});}
+  else genResp(t);
+}
+
+function genResp(q){
+  const lq=q.toLowerCase();
+  let resp='';
+
+  // Match against all data sources
+  const mFunc=FUNCS.find(f=>{
+    const kw=f.t.toLowerCase().split(' ').filter(w=>w.length>3);
+    return kw.some(k=>lq.includes(k))||f.q.some(fq=>{const w=fq.toLowerCase().replace(/[?!']/g,'').split(' ').filter(x=>x.length>3);return w.filter(x=>lq.includes(x)).length>=2;});
+  });
+
+  const mTest=TESTS.find(t=>lq.includes(t.code.toLowerCase())||lq.includes(t.name.toLowerCase().split(' ')[0]));
+
+  const mErr=ERRORS.find(e=>lq.includes(e.code.toLowerCase())||lq.includes(e.title.toLowerCase().split(' ')[0]));
+
+  if(mTest){
+    resp=`**${mTest.name} (${mTest.code})**\n\n• Catégorie : ${mTest.cat}\n• Méthode : ${mTest.meth}\n• Échantillon : ${mTest.ech}\n• Valeurs de référence : ${mTest.ref}\n• Longueur d'onde : ${mTest.wl} nm\n\nConsultez l'onglet Catalogue Tests pour plus de détails.`;
+  } else if(mErr){
+    resp=`**${mErr.code} — ${mErr.title}**\n\n${mErr.desc.replace(/<[^>]*>/g,'')}\n\n${mErr.fix.replace(/<[^>]*>/g,'')}\n\nConsultez l'onglet Codes Erreur pour plus de détails.`;
+  } else if(mFunc){
+    const tmp=document.createElement('div');tmp.innerHTML=mFunc.body;
+    const lines=(tmp.textContent||tmp.innerText).split('\n').filter(x=>x.trim()).slice(0,6);
+    resp=`**${mFunc.t}**\n\n${lines.join('\n')}\n\nConsultez l'onglet Fonctionnalités pour les détails complets.`;
+  } else if(lq.includes('différence')&&(lq.includes('bs 200')||lq.includes('bs 240'))){
+    resp="**Différences BS 200 vs BS 240 :**\n\n• BS 200 : 200 tests/h (400 ISE) — BS 240 : 240 tests/h (480 ISE)\n• BS 240 : 3 positions réactifs (R1+R2+R3) vs 2\n• BS 240 : réfrigération améliorée, USB, 1D+2D code-barres\n• BS 240 : plateau 100 positions vs 80\n\nConsultez l'onglet Références pour le tableau comparatif complet.";
+  } else if(lq.includes('bonjour')||lq.includes('salut')||lq.includes('hello')){
+    resp="Bonjour ! Je suis l'Expert Mindray BS 200/240. Posez-moi vos questions sur l'installation, la configuration, la maintenance, le dépannage, les tests biochimiques, et plus encore. Utilisez les onglets en haut pour explorer toutes les fonctionnalités.";
+  } else {
+    resp=`Votre question "${q}" a bien été reçue.\n\nPour une réponse complète :\n• Activez la session vocale (bouton "Démarrer l'Expert")\n• Explorez les onglets : Fonctionnalités, Catalogue Tests, Codes Erreur, Maintenance, Références\n• Posez une question plus spécifique (ex: "GLUC", "E001", "calibration")`;
+  }
+
+  setTimeout(()=>{S.trans.push({id:Math.random().toString(36).substr(2,9),role:'agent',text:resp,ts:Date.now()});renderTr();},500);
+}
+
+/* ============================================================
+   TOOLS (LIVE SESSION)
+============================================================ */
+async function handleFC(fc){
+  if(fc.name==='listReagents'){
+    const rg=[{id:'1',name:'GLUC (Glucose)',type:'GOD-POD/HK'},{id:'2',name:'ALAT (TGP)',type:'UV cinétique'},{id:'3',name:'ASAT (TGO)',type:'UV cinétique'},{id:'4',name:'CRÉAT (Créatinine)',type:'Jaffé/Enzym.'},{id:'5',name:'URÉE (BUN)',type:'UV cinétique'},{id:'6',name:'CHOL (Cholestérol)',type:'CHOD-PAP'},{id:'7',name:'TG (Triglycérides)',type:'GPO-PAP'},{id:'8',name:'BIL (Bilirubine)',type:'Diazotation'},{id:'9',name:'TP (Protéines)',type:'Biurét'},{id:'10',name:'ALP (Phosphatase)',type:'AMP-Buffer'}];
+    S.reagents=rg;updTools();return{status:'success',reagents:rg};
+  }
+  if(fc.name==='createAnalysisProtocol'){
+    const{n,tests,st}=fc.args||{};const p={id:Math.random().toString(36).substr(2,5),name:n||'Protocole',tests:tests||['GLUC','CRÉAT','URÉE'],sampleType:st||'Sérum'};
+    S.protocol=p;updTools();return{status:'success',message:`Protocole "${n}" créé`,protocol:p};
+  }
+  if(fc.name==='getAnalyzerDocumentation'){
+    const docs={calibration:'Calibration : calibrateurs niv 1+2, menu Calibration > Nouvelle, sélection tests, charger, lancer.','maintenance':'Quotidienne : niveaux, sondes, rinçage, poubelle. Hebdo : cuve, tuyaux, plateau.','error_codes':'E001=sonde, E002=réactif, E003=obstruction, E004=photomètre, E005=température, E006=bras.','qc':'CQ : sérums niv 1+2. Westgard : 1-2s, 1-3s, 2-2s, R-4s, 4-1s, 10x.','lis_connection':'RS232/TCP, HL7/ASTM, mapping codes, test connexion.','bs200_vs_bs240':'BS200: 200/h (400 ISE), BS240: 240/h (480 ISE), +R3, réfrig. améliorée.'};
+    return{status:'success',topic:fc.args.topic,documentation:docs[fc.args.topic]||'Consultez docs.official Mindray.'};
+  }
+  return{error:'Fonction inconnue'};
+}
+
+window.removeRg=(id)=>{S.reagents=S.reagents.filter(d=>d.id!==id);updTools();};
+window.removePr=()=>{S.protocol=null;updTools();};
+
+/* ============================================================
+   LIVE SESSION
+============================================================ */
+async function startSess(){
+  if(!S.key){el.apiKeyModal.style.display='flex';return;}
+  try{
+    updSt('CONNECTING');
+    S.acIn=new(window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+    S.acOut=new(window.AudioContext||window.webkitAudioContext)({sampleRate:24000});
+    S.nextT=0;
+    const ai=new GoogleGenAI({apiKey:S.key});
+    S.stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{width:{ideal:640},height:{ideal:480}}});
+    el.vid.srcObject=S.stream;
+    S.session=await ai.live.connect({
+      model:'gemini-2.5-flash-native-audio-preview-09-2025',
+      callbacks:{
+        onopen:()=>{updSt('LISTENING');const src=S.acIn.createMediaStreamSource(S.stream);const sp=S.acIn.createScriptProcessor(4096,1,1);sp.onaudioprocess=e=>{S.session?.sendRealtimeInput({media:pcmB(e.inputBuffer.getChannelData(0))});};src.connect(sp);sp.connect(S.acIn.destination);S.frameIv=setInterval(()=>{if(el.vid.readyState>=2){const ctx=el.cvs.getContext('2d');el.cvs.width=el.vid.videoWidth;el.cvs.height=el.vid.videoHeight;ctx.drawImage(el.vid,0,0);el.cvs.toBlob(async blob=>{if(blob)S.session?.sendRealtimeInput({media:{data:await b64B(blob),mimeType:'image/jpeg'}});},'image/jpeg',0.6);}},1000);},
+        onmessage:async msg=>{
+          if(msg.toolCall)for(const fc of msg.toolCall.functionCalls){const r=await handleFC(fc);S.session?.sendToolResponse({functionResponses:{id:fc.id,name:fc.name,response:{result:r}}});}
+          if(msg.serverContent?.outputTranscription)S.curOut+=msg.serverContent.outputTranscription.text;
+          if(msg.serverContent?.inputTranscription)S.curIn+=msg.serverContent.inputTranscription.text;
+          if(msg.serverContent?.turnComplete){const u=S.curIn.trim(),a=S.curOut.trim();if(u)S.trans.push({id:Math.random().toString(36).substr(2,9),role:'user',text:u,ts:Date.now()});if(a)S.trans.push({id:Math.random().toString(36).substr(2,9),role:'agent',text:a,ts:Date.now()});renderTr();S.curIn='';S.curOut='';updSt('LISTENING');}
+          const b64=msg.serverContent?.modelTurn?.parts[0]?.inlineData?.data;
+          if(b64){updSt('SPEAKING');const ctx=S.acOut;S.nextT=Math.max(S.nextT,ctx.currentTime);const buf=await decAud(dec(b64),ctx,24000,1);const s=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination);s.addEventListener('ended',()=>S.sources.delete(s));s.start(S.nextT);S.nextT+=buf.duration;S.sources.add(s);}
+          if(msg.serverContent?.interrupted){S.sources.forEach(s=>s.stop());S.sources.clear();S.nextT=0;updSt('LISTENING');}
+        },
+        onerror:e=>{console.error(e);updSt('ERROR');stopSess();},
+        onclose:()=>stopSess()
+      },
+      config:{
+        responseModalities:['AUDIO'],
+        speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}},
+        systemInstruction:`Tu es Expert Mindray BS 200/240, assistant vocal et texte spécialisé biochimie clinique. Expert de ces automates avec connaissance approfondie de :
+1. Installation et mise en service (emplacement, raccordements, initialisation, validation, réseau)
+2. Configuration paramètres d'analyse (longueurs d'onde 340-660nm, volumes 2-35µL, incubation, cinétique, endpoint, turbidimétrie)
+3. Gestion réactifs et calibrateurs (chargement, niveaux, péremption, chaîne du froid, compatibilité)
+4. Maintenance préventive et curative (quotidienne, hebdomadaire, mensuelle, trimestrielle, annuelle)
+5. Codes d'erreur et dépannage (E001-E099, sondes, photomètre, cuve, ISE, communication)
+6. Panels de tests (hépatique, rénal, lipidique, diabétique, inflammatoire, ionogramme)
+7. Contrôle qualité (Westgard : 1-2s, 1-3s, 2-2s, R-4s, 4-1s, 10x ; Levey-Jennings ; validation)
+8. Connexion LIS (HL7 v2.x, ASTM E1394, RS232, TCP/IP, mapping)
+9. Nettoyage cuve de réaction (détergent Mindray, décontamination, vérification blanc)
+10. Pièces d'usure (lampe halogène 750h, sondes, joints, courroies, filtres)
+11. Mode ISE (Na+, K+, Cl-, CO2, direct vs indirect, calibration ISE)
+12. Sauvegarde/export (USB, CSV, PDF, archivage, restauration)
+13. Sécurité (profils utilisateurs, audit trail, conformité ISO 15189)
+14. Étalonnage (1/2/multi-points, critères R²>0.995, validation post-calibration)
+15. Gestion échantillons (sérum, plasma, urine, indices HIL, stabilité, micro-échantillon)
+16. Firmware (mise à jour, version, rollback)
+Tu peux voir l'automate via la caméra. Outils : listReagents, createAnalysisProtocol, getAnalyzerDocumentation.
+Réponses : techniques mais accessibles, précises, orientées résolution de problèmes. Terminologie labo clinique standard. Brèves.`,
+        tools:[{functionDeclarations:[
+          {name:'listReagents',description:'Liste réactifs BS 200/240.',parameters:{type:'OBJECT',properties:{},required:[]}},
+          {name:'createAnalysisProtocol',description:'Crée protocole d\'analyse.',parameters:{type:'OBJECT',properties:{name:{type:'STRING'},tests:{type:'ARRAY',items:{type:'STRING'}},sampleType:{type:'STRING'}},required:['name']}},
+          {name:'getAnalyzerDocumentation',description:'Doc technique BS 200/240.',parameters:{type:'OBJECT',properties:{topic:{type:'STRING',description:'calibration|maintenance|error_codes|qc|lis_connection|bs200_vs_bs240'}},required:['topic']}}
+        ]}],
+        inputAudioTranscription:{},outputAudioTranscription:{}
+      }
+    });
+  }catch(err){console.error(err);updSt('ERROR');alert('Erreur : caméra/micro ou API inaccessible');}
+}
+
+async function stopSess(){
+  if(S.frameIv){clearInterval(S.frameIv);S.frameIv=null;}
+  if(S.session){S.session.close();S.session=null;}
+  if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null;}
+  if(S.acIn){await S.acIn.close();S.acIn=null;}
+  if(S.acOut){await S.acOut.close();S.acOut=null;}
+  S.sources.forEach(s=>s.stop());S.sources.clear();updSt('IDLE');
+}
+
+el.cBtn.addEventListener('click',async()=>{
+  if(S.status==='IDLE'||S.status==='ERROR'){
+    el.cBtn.disabled=true;await startSess();el.cBtn.disabled=false;
+    el.cBtn.className='cbtn stop';el.cLbl.textContent='Arrêter';
+    el.cBtn.querySelector('svg').outerHTML='<svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"/></svg>';
+  } else {
+    await stopSess();
+    el.cBtn.className='cbtn go';el.cLbl.textContent='Démarrer l\'Expert';
+    el.cBtn.querySelector('svg').outerHTML='<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>';
+  }
+});
+
+window.saveKey=()=>{const k=el.apiKeyIn.value.trim();if(k){S.key=k;localStorage.setItem('gemini_api_key',k);el.apiKeyModal.style.display='none';startSess();}};
+
+/* ============================================================
+   INIT
+============================================================ */
+updSt('IDLE');updTools();renderTr();renderFuncs();renderTestFilters();renderTests();renderErrors();renderMaint();renderCompare();renderParts();renderGloss();renderFaq();
+</script>
+</body>
+</html>
